@@ -42,7 +42,7 @@
 
   <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-grow">
 
-    <!-- ==================== 畫面 0：探員帳密登入與三部曲選擇大廳 ==================== -->
+    <!-- ==================== 畫面 0：探員帳號下拉選單登入與三部曲選擇大廳 ==================== -->
     <section id="panelLobby" class="space-y-6">
       <div class="bg-white rounded-2xl shadow-lg border border-[#E5DFD5] overflow-hidden">
         <!-- 主視覺橫幅 -->
@@ -58,17 +58,19 @@
 
         <div class="p-5 md:p-7 space-y-6">
 
-          <!-- 步驟一（未登入時顯示）：帳號密碼登入表單 -->
+          <!-- 步驟一（未登入時顯示）：帳號下拉選單 ＋ 密碼登入 -->
           <div id="loginBox" class="bg-stone-50 p-5 rounded-xl border border-stone-200 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-bold text-base text-[#2C2A29]">🔐 第一步：請使用個人學習帳號登入</h3>
-              <span class="text-xs text-stone-500">登入後自動同步雲端集點進度</span>
+              <h3 class="font-bold text-base text-[#2C2A29]">🔐 第一步：選擇您的學生帳號並輸入密碼</h3>
+              <span id="accountLoadStatus" class="text-xs text-[#2F5D50] font-medium">⏳ 正在載入班級帳號清單...</span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-end">
               <div>
-                <label class="block text-xs font-bold text-stone-600 mb-1">學生 ID（或 Email）</label>
-                <input type="text" id="loginIdInput" placeholder="輸入學生ID"
-                  class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 focus:outline-none focus:border-[#2F5D50] bg-white">
+                <label class="block text-xs font-bold text-stone-600 mb-1">選擇學生 ID</label>
+                <select id="loginIdSelect" onchange="if(this.value) document.getElementById('loginPassInput').focus()"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 focus:outline-none focus:border-[#2F5D50] bg-white font-medium">
+                  <option value="">載入中，請稍候...</option>
+                </select>
               </div>
               <div>
                 <label class="block text-xs font-bold text-stone-600 mb-1">登入密碼</label>
@@ -120,7 +122,6 @@
                 🏆 三部曲證書收集進度（單科需 ≧ 60 分）：
                 <span id="certCountText" class="text-[#A63429] text-sm ml-1">0 / 3 張</span>
               </div>
-              <!-- 集滿三張時解鎖的黑金總證書按鈕 -->
               <button type="button" id="btnGrandCert" onclick="window.openGrandCertificate()"
                 class="hidden-panel bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950 font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow-md animate-pulse cursor-pointer">
                 👑 集滿三張！點此領取【黑金典藏 ‧ 全制霸總證書】
@@ -246,7 +247,7 @@
           ⏳ 正在將闖關紀錄寫入老師的 Google 試算表...
         </div>
 
-        <!-- ★ 情況 A：未滿 60 分（不發證書，顯示修復失敗警示） -->
+        <!-- 未滿 60 分警示 -->
         <div id="failNoticeBox" class="hidden-panel max-w-xl mx-auto mb-6 p-6 rounded-2xl bg-rose-50 border-2 border-[#A63429] space-y-3">
           <div class="text-4xl">🚨</div>
           <h2 class="font-serif-tc text-2xl font-bold text-[#A63429]">時空修復未達標（未核發證書）</h2>
@@ -256,7 +257,7 @@
           </p>
         </div>
 
-        <!-- ★ 情況 B：滿 60 分以上（顯示專屬 Canvas 證書與下載按鈕） -->
+        <!-- 滿 60 分以上證書 -->
         <div id="certSuccessBox" class="hidden-panel">
           <div class="max-w-2xl mx-auto mb-5">
             <canvas id="certCanvas" width="1200" height="820"
@@ -282,7 +283,7 @@
           </button>
         </div>
 
-        <!-- 五關明細（觀看黑金總證書時隱藏） -->
+        <!-- 五關明細 -->
         <div id="breakdownSection" class="text-left max-w-2xl mx-auto space-y-3 border-t border-stone-200 pt-5">
           <h3 class="font-serif-tc font-bold text-lg text-[#2C2A29]">📊 各關修復戰績與核心觀念回顧：</h3>
           <div id="resultBreakdown" class="space-y-3"></div>
@@ -297,7 +298,7 @@
   </footer>
 
   <script>
-    // ★ 已套用您最新的 Google Apps Script 網路應用程式網址
+    // ★ 已套用您最新重新部署的 GAS 網路應用程式網址
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwLbxvS6Ptp0Ru7kMyqF9rnt34hVYg0vJHKRWujG40iP2MnGC2H1IKhdn4UHdhgT6wo/exec";
 
     const THEMES = {
@@ -641,17 +642,51 @@
         } catch (e) {}
       }
       renderLobbyCards();
+      loadAccountDropdown();
     });
 
+    // ★ 從 GAS 載入學生帳號清單建立下拉選單
+    async function loadAccountDropdown() {
+      const selectEl = document.getElementById('loginIdSelect');
+      const statusEl = document.getElementById('accountLoadStatus');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getAccounts' })
+        });
+        const data = await res.json();
+        if (data.status === 'success' && Array.isArray(data.accounts)) {
+          selectEl.innerHTML = '<option value="">-- 請點此選擇您的學生 ID --</option>' +
+            data.accounts.map(id => `<option value="${id}">${id}</option>`).join('');
+          statusEl.textContent = `✅ 已載入 ${data.accounts.length} 組帳號`;
+        } else {
+          selectEl.innerHTML = '<option value="">⚠️ 無法載入帳號清單</option>';
+          statusEl.textContent = '❌ 讀取失敗：' + (data.message || '');
+          statusEl.className = 'text-xs text-[#A63429] font-bold';
+        }
+      } catch (e) {
+        selectEl.innerHTML = '<option value="">⚠️ 網路連線異常</option>';
+        statusEl.textContent = '❌ 無法連線至 GAS 伺服器';
+        statusEl.className = 'text-xs text-[#A63429] font-bold';
+      }
+    }
+
     window.studentLogin = async function() {
-      const loginId = document.getElementById('loginIdInput').value.trim();
+      const loginId = document.getElementById('loginIdSelect').value.trim();
       const password = document.getElementById('loginPassInput').value.trim();
       const errEl = document.getElementById('loginErrorMsg');
       const btn = document.getElementById('btnStudentLogin');
 
-      if (!loginId || !password) {
-        errEl.textContent = '⚠️ 請輸入「學生 ID」與「密碼」';
+      if (!loginId) {
+        errEl.textContent = '⚠️ 請先從下拉選單選擇您的「學生 ID」';
         errEl.classList.remove('hidden-panel');
+        return;
+      }
+      if (!password) {
+        errEl.textContent = '⚠️ 請輸入「登入密碼」';
+        errEl.classList.remove('hidden-panel');
+        document.getElementById('loginPassInput').focus();
         return;
       }
 
@@ -727,6 +762,7 @@
       appState.isLoggedIn = false;
       appState.student = { studentId: '', className: '', seatNo: '', studentName: '' };
       appState.bestScores = {};
+      document.getElementById('loginPassInput').value = '';
       clearPhoto();
       updateProfileUI();
       renderLobbyCards();
@@ -827,8 +863,8 @@
 
     window.launchTheme = function(themeKey) {
       if (!appState.isLoggedIn) {
-        alert('⚠️ 請先在上方輸入「學生 ID 與密碼」登入探員身分喔！');
-        document.getElementById('loginIdInput').focus();
+        alert('⚠️ 請先在上方選擇「學生 ID」並輸入密碼登入喔！');
+        document.getElementById('loginIdSelect').focus();
         return;
       }
 
