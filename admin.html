@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教師戰情室後台｜文心時空修復局</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #F4F1EA;
+      color: #2C2A29;
+    }
+    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+    .hidden-el { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- 頂部導航列 -->
+  <header class="bg-[#2C2A29] text-white border-b-4 border-[#2F5D50] sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="bg-[#2F5D50] text-amber-200 text-xs font-bold px-2.5 py-1 rounded">TEACHER DASHBOARD</span>
+        <h1 class="font-serif-tc text-lg md:text-xl font-bold">文心時空修復局 ‧ 教師作答戰情室</h1>
+      </div>
+      <div id="topActions" class="hidden-el flex items-center gap-2.5 text-xs">
+        <label class="flex items-center gap-1.5 bg-stone-800 px-3 py-1.5 rounded-lg cursor-pointer border border-stone-700">
+          <input type="checkbox" id="autoRefreshToggle" onchange="toggleAutoRefresh()" class="accent-emerald-500">
+          <span>每 30 秒自動更新</span>
+        </label>
+        <button onclick="fetchData()" class="bg-[#2F5D50] hover:bg-[#24493F] px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">
+          🔄 立即刷新
+        </button>
+        <button onclick="logout()" class="bg-stone-700 hover:bg-stone-600 px-3 py-1.5 rounded-lg font-bold transition cursor-pointer">
+          登出
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-grow">
+
+    <!-- ==================== 登入驗證畫面 ==================== -->
+    <section id="loginPanel" class="max-w-md mx-auto mt-12 bg-white rounded-2xl shadow-lg border border-[#E5DFD5] p-8 text-center space-y-5">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-[#2F5D50] text-amber-300 flex items-center justify-center text-2xl shadow">🔐</div>
+      <div>
+        <h2 class="font-serif-tc text-2xl font-bold text-[#2C2A29]">教師後台身分驗證</h2>
+        <p class="text-xs text-stone-500 mt-1">請輸入設定於 Apps Script 中的管理密碼以檢視學生答題數據</p>
+      </div>
+      <div class="space-y-3 text-left">
+        <input type="password" id="passInput" placeholder="請輸入教師密碼" onkeydown="if(event.key==='Enter') attemptLogin()"
+          class="w-full px-4 py-3 rounded-xl border border-stone-300 focus:outline-none focus:border-[#2F5D50] text-center tracking-widest">
+        <p id="loginError" class="hidden-el text-xs text-[#A63429] font-bold text-center"></p>
+        <button onclick="attemptLogin()" id="btnLogin"
+          class="w-full bg-[#2F5D50] hover:bg-[#23473D] text-white font-bold py-3 rounded-xl shadow transition cursor-pointer">
+          進入戰情室 ➔
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 戰情室主畫面 ==================== -->
+    <section id="dashboardPanel" class="hidden-el space-y-6">
+
+      <!-- 篩選控制列 -->
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-[#E5DFD5] flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 mb-1">挑戰主題</label>
+            <select id="filterTheme" onchange="applyFilters()" class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-stone-50 font-medium">
+              <option value="ALL">全部主題（三部曲）</option>
+              <option value="韻文">第一部曲｜韻文篇</option>
+              <option value="散文">第二部曲｜散文篇</option>
+              <option value="小說">第三部曲｜小說篇</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 mb-1">班級篩選</label>
+            <select id="filterClass" onchange="applyFilters()" class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-stone-50 font-medium">
+              <option value="ALL">全部班級</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-stone-500 mb-1">搜尋學生ID / 姓名</label>
+            <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="輸入關鍵字..."
+              class="px-3 py-2 rounded-lg border border-stone-300 text-sm bg-stone-50 w-44">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 self-end">
+          <span id="lastUpdateText" class="text-xs text-stone-400"></span>
+          <button onclick="exportCSV()" class="bg-[#A63429] hover:bg-[#8A2920] text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow transition cursor-pointer">
+            📥 匯出 CSV 報表
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI 數據摘要卡片 -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#E5DFD5]">
+          <div class="text-xs font-bold text-stone-500">總作答人次</div>
+          <div class="text-3xl font-serif-tc font-black text-[#2C2A29] mt-1" id="kpiCount">0</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#E5DFD5]">
+          <div class="text-xs font-bold text-stone-500">平均總分（滿分100）</div>
+          <div class="text-3xl font-serif-tc font-black text-[#2F5D50] mt-1" id="kpiAvg">0</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#E5DFD5]">
+          <div class="text-xs font-bold text-stone-500">及格發證人次（≧60）</div>
+          <div class="text-3xl font-serif-tc font-black text-[#A63429] mt-1" id="kpiPass">0</div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-[#E5DFD5]">
+          <div class="text-xs font-bold text-stone-500">平均作答耗時</div>
+          <div class="text-3xl font-serif-tc font-black text-amber-700 mt-1" id="kpiTime">0 秒</div>
+        </div>
+      </div>
+
+      <!-- 五關卡平均得分與弱點診斷 -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-[#E5DFD5]">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-serif-tc font-bold text-lg text-[#2C2A29]">📊 各關卡平均得分診斷（每關滿分 20 分）</h3>
+          <span class="text-xs text-stone-500">低於 14 分（70%）將以紅色標示提醒教學補強</span>
+        </div>
+        <div id="stageBars" class="grid grid-cols-1 sm:grid-cols-5 gap-4"></div>
+      </div>
+
+      <!-- 學生作答明細表 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-[#E5DFD5] overflow-hidden">
+        <div class="p-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+          <h3 class="font-serif-tc font-bold text-base text-[#2C2A29]">📋 學生即時作答明細（最新在前）</h3>
+          <span id="tableCountBadge" class="text-xs font-bold bg-[#2F5D50] text-white px-2.5 py-1 rounded-full">0 筆紀錄</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-stone-100 text-stone-600 text-xs border-b border-stone-200">
+                <th class="p-3 whitespace-nowrap">提交時間</th>
+                <th class="p-3 whitespace-nowrap">學生ID</th>
+                <th class="p-3 whitespace-nowrap">班級</th>
+                <th class="p-3 whitespace-nowrap">座號</th>
+                <th class="p-3 whitespace-nowrap">姓名</th>
+                <th class="p-3 whitespace-nowrap">挑戰主題</th>
+                <th class="p-3 whitespace-nowrap text-center">總分</th>
+                <th class="p-3 whitespace-nowrap text-center">耗時</th>
+                <th class="p-3">失分關卡診斷</th>
+                <th class="p-3 whitespace-nowrap">各關明細</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTbody" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="bg-[#2C2A29] text-stone-400 text-xs py-4 text-center border-t border-stone-700">
+    高雄市立三民家商國文科黃一軒設計 ｜ 文心時空修復局教師戰情室
+  </footer>
+
+  <script>
+    // ★ 已套用您最新的 Google Apps Script 網路應用程式網址
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw-_gEiySUcNIiRfhIh00aJfXqdAsREpa21ThuRQlyUgpBgyLQDKMyAW4xO-nHHfPNY/exec";
+
+    let allRecords = [];
+    let filteredRecords = [];
+    let refreshTimer = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedPass = sessionStorage.getItem('chrono_admin_pass');
+      if (savedPass) {
+        document.getElementById('passInput').value = savedPass;
+        attemptLogin();
+      }
+    });
+
+    async function attemptLogin() {
+      const pass = document.getElementById('passInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('btnLogin');
+
+      if (!pass) {
+        errEl.textContent = '請輸入管理密碼';
+        errEl.classList.remove('hidden-el');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ 驗證並讀取資料中...';
+      errEl.classList.add('hidden-el');
+
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?pass=${encodeURIComponent(pass)}`);
+        const data = await res.json();
+
+        if (data.status === 'unauthorized') {
+          errEl.textContent = '❌ 密碼錯誤，請重新輸入';
+          errEl.classList.remove('hidden-el');
+          sessionStorage.removeItem('chrono_admin_pass');
+        } else if (data.status === 'success') {
+          sessionStorage.setItem('chrono_admin_pass', pass);
+          allRecords = data.records || [];
+          document.getElementById('loginPanel').classList.add('hidden-el');
+          document.getElementById('dashboardPanel').classList.remove('hidden-el');
+          document.getElementById('topActions').classList.remove('hidden-el');
+          populateClassFilter();
+          applyFilters();
+          updateTimestamp();
+        } else {
+          errEl.textContent = '⚠️ 讀取異常：' + (data.message || '未知錯誤');
+          errEl.classList.remove('hidden-el');
+        }
+      } catch (e) {
+        errEl.textContent = '⚠️ 連線失敗，請確認 GAS 已重新部署為「所有人」可存取。';
+        errEl.classList.remove('hidden-el');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '進入戰情室 ➔';
+      }
+    }
+
+    async function fetchData() {
+      const pass = sessionStorage.getItem('chrono_admin_pass');
+      if (!pass) return;
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?pass=${encodeURIComponent(pass)}`);
+        const data = await res.json();
+        if (data.status === 'success') {
+          allRecords = data.records || [];
+          populateClassFilter();
+          applyFilters();
+          updateTimestamp();
+        }
+      } catch (e) {
+        console.error('刷新失敗', e);
+      }
+    }
+
+    function updateTimestamp() {
+      const now = new Date();
+      document.getElementById('lastUpdateText').textContent =
+        `最後更新：${now.toLocaleTimeString('zh-TW', { hour12: false })}`;
+    }
+
+    function toggleAutoRefresh() {
+      const checked = document.getElementById('autoRefreshToggle').checked;
+      if (refreshTimer) clearInterval(refreshTimer);
+      if (checked) {
+        refreshTimer = setInterval(fetchData, 30000);
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('chrono_admin_pass');
+      if (refreshTimer) clearInterval(refreshTimer);
+      location.reload();
+    }
+
+    function populateClassFilter() {
+      const select = document.getElementById('filterClass');
+      const currentVal = select.value;
+      const classes = [...new Set(allRecords.map(r => r.className).filter(Boolean))].sort();
+      select.innerHTML = '<option value="ALL">全部班級</option>' +
+        classes.map(c => `<option value="${c}">${c}</option>`).join('');
+      if (classes.includes(currentVal)) select.value = currentVal;
+    }
+
+    function applyFilters() {
+      const themeVal = document.getElementById('filterTheme').value;
+      const classVal = document.getElementById('filterClass').value;
+      const keyword = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      filteredRecords = allRecords.filter(r => {
+        if (themeVal !== 'ALL' && !r.themeTitle.includes(themeVal)) return false;
+        if (classVal !== 'ALL' && r.className !== classVal) return false;
+        if (keyword && !r.studentName.toLowerCase().includes(keyword) && !r.studentId.toLowerCase().includes(keyword)) return false;
+        return true;
+      });
+
+      renderKPIs();
+      renderStageBars();
+      renderTable();
+    }
+
+    function renderKPIs() {
+      const total = filteredRecords.length;
+      document.getElementById('kpiCount').textContent = total;
+      if (total === 0) {
+        document.getElementById('kpiAvg').textContent = '0';
+        document.getElementById('kpiPass').textContent = '0';
+        document.getElementById('kpiTime').textContent = '0 秒';
+        return;
+      }
+      const avgScore = (filteredRecords.reduce((s, r) => s + r.score, 0) / total).toFixed(1);
+      const passCount = filteredRecords.filter(r => r.score >= 60).length;
+      const avgTime = Math.round(filteredRecords.reduce((s, r) => s + r.duration, 0) / total);
+
+      document.getElementById('kpiAvg').textContent = avgScore;
+      document.getElementById('kpiPass').textContent = `${passCount} 人`;
+      document.getElementById('kpiTime').textContent = `${avgTime} 秒`;
+    }
+
+    function renderStageBars() {
+      const sums = [0, 0, 0, 0, 0];
+      const counts = [0, 0, 0, 0, 0];
+
+      filteredRecords.forEach(r => {
+        const matches = r.stageScoresLog.match(/G(\d):(\d+)/g);
+        if (matches) {
+          matches.forEach(m => {
+            const parts = m.match(/G(\d):(\d+)/);
+            const idx = parseInt(parts[1], 10) - 1;
+            const val = parseInt(parts[2], 10);
+            if (idx >= 0 && idx < 5) {
+              sums[idx] += val;
+              counts[idx]++;
+            }
+          });
+        }
+      });
+
+      const container = document.getElementById('stageBars');
+      container.innerHTML = [0, 1, 2, 3, 4].map(i => {
+        const avg = counts[i] > 0 ? (sums[i] / counts[i]).toFixed(1) : '0.0';
+        const pct = Math.min(100, Math.round((avg / 20) * 100));
+        const isWeak = counts[i] > 0 && avg < 14;
+        const barColor = isWeak ? 'bg-[#A63429]' : 'bg-[#2F5D50]';
+        const textColor = isWeak ? 'text-[#A63429]' : 'text-[#2F5D50]';
+
+        return `
+          <div class="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#E5DFD5]">
+            <div class="flex justify-between items-center text-xs font-bold mb-1.5">
+              <span>第 ${i + 1} 關</span>
+              <span class="${textColor}">${avg} / 20 分</span>
+            </div>
+            <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <div class="text-[11px] text-stone-500 mt-1.5 text-right">${isWeak ? '⚠️ 建議加強講解' : `答對率 ${pct}%`}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderTable() {
+      document.getElementById('tableCountBadge').textContent = `${filteredRecords.length} 筆紀錄`;
+      const tbody = document.getElementById('recordsTbody');
+
+      if (filteredRecords.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-stone-400">目前尚無符合條件的作答紀錄</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filteredRecords.map(r => {
+        const scoreCls = r.score === 100 ? 'bg-emerald-100 text-emerald-800' : (r.score >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800');
+        return `
+          <tr class="hover:bg-stone-50 transition">
+            <td class="p-3 text-xs text-stone-500 whitespace-nowrap">${r.timestamp}</td>
+            <td class="p-3 text-xs font-mono text-stone-600 whitespace-nowrap">${r.studentId || '-'}</td>
+            <td class="p-3 font-bold whitespace-nowrap">${r.className}</td>
+            <td class="p-3 whitespace-nowrap">${r.seatNo}</td>
+            <td class="p-3 font-bold text-[#2C2A29] whitespace-nowrap">${r.studentName}</td>
+            <td class="p-3 text-xs whitespace-nowrap">${r.themeTitle}</td>
+            <td class="p-3 text-center"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${scoreCls}">${r.score}</span></td>
+            <td class="p-3 text-center text-xs text-stone-500 whitespace-nowrap">${r.duration}s</td>
+            <td class="p-3 text-xs ${r.score < 100 ? 'text-[#A63429] font-medium' : 'text-emerald-700'}">${r.weaknessSummary}</td>
+            <td class="p-3 text-xs font-mono text-stone-500 whitespace-nowrap">${r.stageScoresLog}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function exportCSV() {
+      if (filteredRecords.length === 0) return alert('目前沒有資料可匯出');
+      const headers = ['提交時間', '學生ID', '班級', '座號', '姓名', '挑戰主題', '總分', '獲得稱號', '耗時(秒)', '失分關卡診斷', '各關得分明細'];
+      const rows = filteredRecords.map(r => [
+        r.timestamp, r.studentId, r.className, r.seatNo, r.studentName, r.themeTitle,
+        r.score, r.rankTitle, r.duration, r.weaknessSummary, r.stageScoresLog
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `文心時空修復局_作答報表_${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+    }
+  </script>
+</body>
+</html>

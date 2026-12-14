@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文心時空修復局｜中國文學發展三部曲線上闖關</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background-color: #FAF8F5;
+      color: #2C2A29;
+      background-image: radial-gradient(#E5DFD5 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    .font-serif-tc { font-family: 'Noto Serif TC', serif; }
+    .hidden-panel { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- 頂部導航列 -->
+  <header class="bg-[#2C2A29] text-[#FAF8F5] border-b-4 border-[#A63429] sticky top-0 z-50 shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="window.backToLobby()">
+        <span class="bg-[#A63429] text-white text-xs font-bold px-2.5 py-1 rounded">文學發展總複習</span>
+        <h1 class="font-serif-tc text-base sm:text-lg md:text-xl font-bold">文心時空修復局：三部曲大挑戰</h1>
+      </div>
+      <div id="headerStatus" class="hidden-panel flex items-center gap-2.5 text-xs sm:text-sm">
+        <img id="headerAvatar" src="" class="hidden-panel w-7 h-7 rounded-full object-cover border border-amber-300">
+        <span id="headerStudentInfo" class="text-amber-300 font-medium"></span>
+        <button type="button" onclick="window.backToLobby()" class="bg-[#2F5D50] hover:bg-[#23473D] px-2.5 py-1 rounded text-xs font-bold cursor-pointer">
+          返回大廳
+        </button>
+        <button type="button" onclick="window.studentLogout()" class="bg-stone-700 hover:bg-stone-600 px-2.5 py-1 rounded text-xs font-bold cursor-pointer">
+          登出
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-grow">
+
+    <!-- ==================== 畫面 0：探員帳密登入與三部曲選擇大廳 ==================== -->
+    <section id="panelLobby" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg border border-[#E5DFD5] overflow-hidden">
+        <!-- 主視覺橫幅 -->
+        <div class="relative w-full h-52 sm:h-64 bg-[#1C1B1A] overflow-hidden">
+          <img src="https://drive.google.com/thumbnail?id=1T1Hsrbyzp8RK6PKvCDsU5_AZxl2cE_MO&sz=w1200" alt="文心時空修復局"
+            class="w-full h-full object-cover object-center opacity-85" onerror="this.style.display='none'">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-[#1C1B1A]/70 to-transparent flex flex-col justify-end p-5 md:p-8">
+            <p class="text-amber-300 text-xs font-bold tracking-widest uppercase mb-1">CHRONO LITERATURE ARCHIVE // 統測國學總複習</p>
+            <h2 class="font-serif-tc text-2xl md:text-3xl font-bold text-white">中國文學發展史：三部曲時空修復任務</h2>
+            <p class="text-stone-200 text-xs sm:text-sm mt-1">單科滿 60 分核發結案證書；集滿三部曲證書解鎖【黑金典藏版 ‧ 文心全制霸總證書】！</p>
+          </div>
+        </div>
+
+        <div class="p-5 md:p-7 space-y-6">
+
+          <!-- 步驟一（未登入時顯示）：帳號密碼登入表單 -->
+          <div id="loginBox" class="bg-stone-50 p-5 rounded-xl border border-stone-200 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base text-[#2C2A29]">🔐 第一步：請使用個人學習帳號登入</h3>
+              <span class="text-xs text-stone-500">登入後自動同步雲端集點進度</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 items-end">
+              <div>
+                <label class="block text-xs font-bold text-stone-600 mb-1">學生 ID（或 Email）</label>
+                <input type="text" id="loginIdInput" placeholder="輸入學生ID"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 focus:outline-none focus:border-[#2F5D50] bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-stone-600 mb-1">登入密碼</label>
+                <input type="password" id="loginPassInput" placeholder="輸入密碼" onkeydown="if(event.key==='Enter') window.studentLogin()"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 focus:outline-none focus:border-[#2F5D50] bg-white">
+              </div>
+              <div>
+                <button type="button" id="btnStudentLogin" onclick="window.studentLogin()"
+                  class="w-full bg-[#2F5D50] hover:bg-[#23473D] text-white font-bold py-2.5 px-4 rounded-lg shadow transition cursor-pointer">
+                  確認登入探員身分 ➔
+                </button>
+              </div>
+            </div>
+            <p id="loginErrorMsg" class="hidden-panel text-sm text-[#A63429] font-bold"></p>
+          </div>
+
+          <!-- 步驟一（已登入後顯示）：探員資訊卡 ＋ 選填自拍 ＋ 集點進度條 -->
+          <div id="loggedInProfileBox" class="hidden-panel bg-[#FAF8F5] p-5 rounded-xl border-2 border-[#2F5D50] space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5">
+                <div id="profileAvatarPlaceholder" class="w-14 h-14 rounded-xl bg-[#2F5D50] text-amber-300 font-serif-tc font-bold text-xl flex items-center justify-center shrink-0">探員</div>
+                <img id="photoPreviewImg" src="" alt="自拍大頭照" class="hidden-panel w-14 h-14 rounded-xl object-cover border-2 border-[#2F5D50] shadow-sm shrink-0">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="bg-[#2F5D50] text-white text-[11px] font-bold px-2 py-0.5 rounded">已認證探員</span>
+                    <span id="profileIdBadge" class="text-xs text-stone-500 font-mono"></span>
+                  </div>
+                  <h3 id="profileNameTitle" class="font-serif-tc text-xl font-bold text-[#2C2A29] mt-0.5"></h3>
+                </div>
+              </div>
+
+              <!-- 選填：自拍大頭照按鈕 -->
+              <div class="flex items-center gap-2.5">
+                <input type="file" id="selfieInput" accept="image/*" capture="user" onchange="window.handlePhotoUpload(event)" class="hidden">
+                <label for="selfieInput" id="selfieLabel"
+                  class="cursor-pointer px-3.5 py-2 rounded-xl border-2 border-[#2F5D50] text-[#2F5D50] hover:bg-[#2F5D50] hover:text-white font-bold text-xs transition">
+                  📷 拍攝證件照（選填）
+                </label>
+                <button type="button" id="btnClearPhoto" onclick="window.clearPhoto()"
+                  class="hidden-panel px-2.5 py-2 rounded-xl bg-stone-200 hover:bg-stone-300 text-stone-700 text-xs font-bold cursor-pointer">
+                  移除照片
+                </button>
+              </div>
+            </div>
+
+            <!-- 三部曲集點進度條 -->
+            <div class="pt-3 border-t border-[#E5DFD5] flex flex-wrap items-center justify-between gap-3">
+              <div class="text-xs font-bold text-stone-600">
+                🏆 三部曲證書收集進度（單科需 ≧ 60 分）：
+                <span id="certCountText" class="text-[#A63429] text-sm ml-1">0 / 3 張</span>
+              </div>
+              <!-- 集滿三張時解鎖的黑金總證書按鈕 -->
+              <button type="button" id="btnGrandCert" onclick="window.openGrandCertificate()"
+                class="hidden-panel bg-gradient-to-r from-amber-500 via-yellow-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-stone-950 font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow-md animate-pulse cursor-pointer">
+                👑 集滿三張！點此領取【黑金典藏 ‧ 全制霸總證書】
+              </button>
+            </div>
+          </div>
+
+          <!-- 步驟二：三部曲主題選擇卡片 -->
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-[#2C2A29] mb-3">🧭 第二步：選擇要挑戰的文學發展主題（每套 5 關，約 6～8 分鐘）</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="themeCardsGrid"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 1：通用五關闖關主舞台 ==================== -->
+    <section id="panelPlaying" class="hidden-panel space-y-5">
+      <div class="bg-white p-4 rounded-xl border border-[#E5DFD5] shadow-sm space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="playingThemeBadge" class="text-xs font-bold bg-[#2C2A29] text-amber-300 px-3 py-1 rounded-full"></span>
+          <span class="text-xs font-bold text-stone-500">目前進度：第 <span id="playingStageNum" class="text-[#A63429] text-sm">1</span> / 5 關</span>
+        </div>
+        <div id="progressBar" class="grid grid-cols-5 gap-1.5 text-center"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md border border-[#E5DFD5] overflow-hidden">
+        <div id="stageBanner" class="relative h-48 sm:h-60 bg-[#1C1B1A] overflow-hidden border-b-4 border-[#2F5D50]">
+          <img id="stageImg" src="" alt="關卡情境圖" class="w-full h-full object-cover opacity-80" onerror="this.style.display='none'">
+          <div class="absolute inset-0 bg-gradient-to-t from-[#1C1B1A] via-[#1C1B1A]/65 to-transparent flex flex-col justify-end p-5">
+            <span id="stageTypeBadge" class="text-xs bg-[#2F5D50] text-white px-2.5 py-0.5 rounded font-bold w-fit mb-1"></span>
+            <h2 id="stageTitle" class="font-serif-tc text-lg sm:text-xl font-bold text-amber-200"></h2>
+            <p id="stageScenario" class="text-xs md:text-sm text-stone-200 mt-1"></p>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- 分類箱 -->
+          <div id="uiBucket" class="hidden-panel space-y-4">
+            <div>
+              <div class="text-xs font-bold text-stone-500 mb-2">📌 待歸位線索卡（先點選卡片，再點下方陣營箱）：</div>
+              <div id="bucketPool" class="flex flex-wrap gap-2 min-h-[48px] p-3 bg-stone-50 rounded-xl border border-dashed border-stone-300"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div id="bucketBoxLeft" onclick="window.assignBucket('left')" class="cursor-pointer rounded-xl border-2 border-stone-300 bg-[#FAF8F5] p-4 transition min-h-[145px]">
+                <div class="font-serif-tc font-bold text-base sm:text-lg text-[#2F5D50] border-b border-stone-200 pb-2 mb-3 flex justify-between">
+                  <span id="bucketLeftTitle"></span>
+                  <span class="text-xs font-sans bg-white px-2 py-0.5 rounded border">點擊放入</span>
+                </div>
+                <div id="bucketLeftItems" class="flex flex-wrap gap-2"></div>
+              </div>
+              <div id="bucketBoxRight" onclick="window.assignBucket('right')" class="cursor-pointer rounded-xl border-2 border-stone-300 bg-[#FAF8F5] p-4 transition min-h-[145px]">
+                <div class="font-serif-tc font-bold text-base sm:text-lg text-[#A63429] border-b border-stone-200 pb-2 mb-3 flex justify-between">
+                  <span id="bucketRightTitle"></span>
+                  <span class="text-xs font-sans bg-white px-2 py-0.5 rounded border">點擊放入</span>
+                </div>
+                <div id="bucketRightItems" class="flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 排序 -->
+          <div id="uiOrder" class="hidden-panel space-y-4">
+            <div class="bg-[#FAF8F5] p-4 rounded-xl border border-[#E5DFD5] space-y-2">
+              <div class="flex justify-between items-center">
+                <span class="text-xs font-bold text-[#2F5D50]">⏳ 你的演化時間軸（點擊卡片可取消重排）：</span>
+                <button type="button" onclick="window.clearOrder()" class="text-xs text-stone-500 underline cursor-pointer">全部清空重排</button>
+              </div>
+              <div id="orderedList" class="grid grid-cols-1 gap-2 min-h-[140px]"></div>
+            </div>
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-stone-500">🃏 打亂的事件卡（依序點擊建立順序）：</div>
+              <div id="orderPoolList" class="grid grid-cols-1 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- 抓錯 -->
+          <div id="uiBug" class="hidden-panel space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2 text-xs font-bold">
+              <span class="text-stone-500">已標記錯誤句子數：<span id="bugCount" class="text-[#A63429] text-base">0</span> / 3 句</span>
+              <span id="bugHint" class="text-[#2F5D50]"></span>
+            </div>
+            <div id="bugList" class="grid grid-cols-1 gap-2.5"></div>
+          </div>
+
+          <!-- 連線 -->
+          <div id="uiMatch" class="hidden-panel space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold text-stone-500">1️⃣ 先點選左側項目：</div>
+                <div id="matchLeftList" class="space-y-2.5"></div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="text-xs font-bold text-stone-500">2️⃣ 再點選右側對應定位：</div>
+                <div id="matchRightList" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 密碼輪盤 -->
+          <div id="uiDial" class="hidden-panel">
+            <div id="dialGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+
+          <p id="stageWarn" class="hidden-panel text-sm text-[#A63429] font-bold text-center"></p>
+
+          <div class="flex justify-end pt-2">
+            <button type="button" id="btnNextStage" onclick="window.submitCurrentStage()"
+              class="w-full sm:w-auto bg-[#2F5D50] hover:bg-[#22463C] text-white font-bold px-7 py-3 rounded-xl shadow transition cursor-pointer">
+              確認並進入下一關 ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 畫面 2：結算畫面（未滿60分警示 OR 及格證書） ==================== -->
+    <section id="panelResult" class="hidden-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg border border-[#E5DFD5] p-5 md:p-8 text-center">
+        
+        <div id="uploadBanner" class="max-w-lg mx-auto rounded-xl p-3 text-sm font-medium mb-5 bg-amber-50 text-amber-800 border border-amber-200">
+          ⏳ 正在將闖關紀錄寫入老師的 Google 試算表...
+        </div>
+
+        <!-- ★ 情況 A：未滿 60 分（不發證書，顯示修復失敗警示） -->
+        <div id="failNoticeBox" class="hidden-panel max-w-xl mx-auto mb-6 p-6 rounded-2xl bg-rose-50 border-2 border-[#A63429] space-y-3">
+          <div class="text-4xl">🚨</div>
+          <h2 class="font-serif-tc text-2xl font-bold text-[#A63429]">時空修復未達標（未核發證書）</h2>
+          <p class="text-sm text-stone-700">
+            本次修復總分為 <strong id="failScoreText" class="text-xl text-[#A63429]"></strong> 分，尚未達到核發證書的 <strong>60 分及格門檻</strong>。<br>
+            請檢視下方失分關卡的觀念解析，立即重新挑戰以取得認證證書！
+          </p>
+        </div>
+
+        <!-- ★ 情況 B：滿 60 分以上（顯示專屬 Canvas 證書與下載按鈕） -->
+        <div id="certSuccessBox" class="hidden-panel">
+          <div class="max-w-2xl mx-auto mb-5">
+            <canvas id="certCanvas" width="1200" height="820"
+              class="w-full h-auto rounded-xl shadow-md border-2 border-[#E5DFD5]"></canvas>
+          </div>
+          <div class="flex flex-wrap justify-center gap-3 mb-6">
+            <button type="button" onclick="window.downloadCertificate()"
+              class="w-full sm:w-auto bg-[#A63429] hover:bg-[#8A2920] text-white font-bold px-7 py-3 rounded-xl shadow-md transition cursor-pointer">
+              📥 下載此證書（PNG 圖檔）
+            </button>
+          </div>
+        </div>
+
+        <!-- 通用操作按鈕 -->
+        <div class="flex flex-wrap justify-center gap-3 mb-8">
+          <button type="button" id="btnResultBackLobby" onclick="window.backToLobby()"
+            class="w-full sm:w-auto bg-[#2F5D50] hover:bg-[#23473D] text-white text-sm font-bold px-6 py-3 rounded-xl transition cursor-pointer">
+            🧭 返回大廳查看集點進度
+          </button>
+          <button type="button" id="btnResultReplay" onclick="window.replayCurrentTheme()"
+            class="w-full sm:w-auto bg-[#2C2A29] hover:bg-stone-700 text-white text-sm font-bold px-6 py-3 rounded-xl transition cursor-pointer">
+            🔄 重新挑戰本單元
+          </button>
+        </div>
+
+        <!-- 五關明細（觀看黑金總證書時隱藏） -->
+        <div id="breakdownSection" class="text-left max-w-2xl mx-auto space-y-3 border-t border-stone-200 pt-5">
+          <h3 class="font-serif-tc font-bold text-lg text-[#2C2A29]">📊 各關修復戰績與核心觀念回顧：</h3>
+          <div id="resultBreakdown" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-[#2C2A29] text-stone-400 text-xs py-4 text-center border-t border-stone-700">
+    高雄市立三民家商國文科黃一軒設計 ｜ 中國古典文學發展三部曲線上闖關系統
+  </footer>
+
+  <script>
+    // ★ 已套用您最新的 Google Apps Script 網路應用程式網址
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw-_gEiySUcNIiRfhIh00aJfXqdAsREpa21ThuRQlyUgpBgyLQDKMyAW4xO-nHHfPNY/exec";
+
+    const THEMES = {
+      verse: {
+        id: 'verse',
+        badge: '第一部曲 ‧ 韻文篇',
+        title: '韻文演化大挑戰',
+        subtitle: '詩經楚辭 ➔ 樂府古詩 ➔ 唐代近體詩 ➔ 宋詞 ➔ 元曲',
+        certTitle: '韻文發展修復結案證書',
+        certDesc1: '順利穿越先秦、漢魏、唐、宋、元五大韻文時空資料庫，',
+        certDesc2: '成功修復詩、詞、曲演變脈絡與四大韻文格律檔案。',
+        accentColor: '#A63429',
+        stages: [
+          {
+            type: 'bucket',
+            shortLabel: '1.先秦雙源',
+            typeBadge: '第 1 關｜分類歸位任務（20分）',
+            title: '南北雙源：《詩經》與《楚辭》的基因庫',
+            scenario: '北方黃河寫實與南方長江浪漫的檔案混在一起了，請點選線索卡並放入正確陣營箱！',
+            img: 'https://drive.google.com/thumbnail?id=1tnYCZHMiXUxDA-l-8TjSX6NdxbZbOqz2&sz=w1200',
+            leftTitle: '📜 《詩經》竹簡陣營',
+            rightTitle: '🌿 《楚辭》香草陣營',
+            cards: [
+              { id: 'v1_1', text: '黃河流域（北方）', target: 'left' },
+              { id: 'v1_2', text: '長江流域（南方）', target: 'right' },
+              { id: 'v1_3', text: '四言句式為主', target: 'left' },
+              { id: 'v1_4', text: '句式參差（多六七言）', target: 'right' },
+              { id: 'v1_5', text: '平民寫實風格', target: 'left' },
+              { id: 'v1_6', text: '貴族浪漫風格（辭賦之祖）', target: 'right' }
+            ],
+            takeaway: '《詩經》是黃河流域四言寫實平民文學；《楚辭》是長江流域參差句式浪漫貴族文學，開漢賦先河。'
+          },
+          {
+            type: 'order',
+            shortLabel: '2.演化因果',
+            typeBadge: '第 2 關｜因果時間軸排序（20分）',
+            title: '文體演變的金色長河：從漢魏到元代',
+            scenario: '請依「時間先後與演變因果」，依序點擊下方 4 張事件卡（第 1 步 ➔ 第 4 步）重新接通河道！',
+            img: 'https://drive.google.com/thumbnail?id=1VStJtMMxGH7aAMU0X1Vt8KQ3hmCkWmOL&sz=w1200',
+            items: [
+              { id: 'v2_3', correctPos: 1, short: '格律定型', text: '【格律定型】講究平仄與對仗，五、七言詩正式定型為格律嚴謹的「近體詩」。' },
+              { id: 'v2_1', correctPos: 0, short: '源頭分流', text: '【源頭分流】民間歌謠配樂成為「樂府詩」（可歌）；士大夫創作五、七言「古體詩」（徒誦）。' },
+              { id: 'v2_4', correctPos: 3, short: '口語解放', text: '【口語解放】前一文體格律越定越死，文人融入北方口語並加「襯字」，演變成「曲」。' },
+              { id: 'v2_2', correctPos: 2, short: '音樂接棒', text: '【音樂接棒】因詩作字數固定、唱不進西域新音樂，文人改依樂譜（詞牌）填寫長短句「詞」。' }
+            ],
+            correctSeqText: '1.源頭分流 ➔ 2.格律定型 ➔ 3.音樂接棒 ➔ 4.口語解放',
+            takeaway: '演化主軸：漢魏樂府古詩 ➔ 唐代定型為近體詩 ➔ 唱不動改依詞牌填宋詞 ➔ 詞格律僵化後加襯字演變成元曲。'
+          },
+          {
+            type: 'bug',
+            shortLabel: '3.唐詩定型',
+            typeBadge: '第 3 關｜格律急診室抓錯（20分）',
+            title: '大唐格律殿：抓出矩陣裡的 3 個病毒！',
+            scenario: '下方 6 句關於唐代近體詩的說明中混入了 3 句錯誤觀念，請直接點擊抓出它們！',
+            img: 'https://drive.google.com/thumbnail?id=1z60d-ZBhkEMkhbZDgsdzzqbpK6-oBS8C&sz=w1200',
+            hint: '提示：近體詩「不入樂、字數死、律詩中間對仗」',
+            statements: [
+              { id: 'v3_1', isWrong: false, text: '1. 近體詩又稱「今體詩」，分為絕句（四句）與律詩（八句）。' },
+              { id: 'v3_2', isWrong: true,  text: '2. 近體詩繼承樂府傳統，全都可以直接配樂歌唱。' },
+              { id: 'v3_3', isWrong: false, text: '3. 每句字數固定為五言或七言，且必須「一韻到底」不可換韻。' },
+              { id: 'v3_4', isWrong: true,  text: '4. 八句的律詩規定「首聯」與「尾聯」必須嚴格對仗。' },
+              { id: 'v3_5', isWrong: false, text: '5. 近體詩多半押平聲韻，仄聲韻非常罕見。' },
+              { id: 'v3_6', isWrong: true,  text: '6. 寫作近體詩時，可在句首或句中自由加入「襯字」以貼近口語。' }
+            ],
+            takeaway: '近體詩「徒誦不歌、字數固定五七言、不可加襯字」，且律詩規定中間兩聯（頷聯、頸聯）必須對仗。'
+          },
+          {
+            type: 'match',
+            shortLabel: '4.宋詞流變',
+            typeBadge: '第 4 關｜宋詞流變連線（20分）',
+            title: '兩宋長短亭：從「花間落花」到「大江東去」',
+            scenario: '請先點左側「詞人/名詞」，再點右側「歷史定位」完成 4 組流變連線！',
+            img: 'https://drive.google.com/thumbnail?id=1O8DDv14flcOG9AhHCE_wuubuLnz4bMMu&sz=w1200',
+            left: [
+              { id: 'v4_l1', label: '詞牌（如〈念奴嬌〉）', match: 'v4_r2' },
+              { id: 'v4_l2', label: '晚唐五代《花間集》', match: 'v4_r4' },
+              { id: 'v4_l3', label: '北宋・蘇軾', match: 'v4_r1' },
+              { id: 'v4_l4', label: '南宋・辛棄疾', match: 'v4_r3' }
+            ],
+            right: [
+              { id: 'v4_r1', desc: '打破「詩莊詞媚」界限，以詩為詞，開創豪放派' },
+              { id: 'v4_r2', desc: '代表音樂曲譜名稱，並非詞的題目' },
+              { id: 'v4_r3', desc: '詞作質與量皆冠兩宋，人稱「詞中之龍」' },
+              { id: 'v4_r4', desc: '詞發展早期代表，多描寫女子閨閣相思（婉約）' }
+            ],
+            takeaway: '「詞牌」是樂譜非題目；宋詞由早期《花間集》閨怨婉約，經蘇軾「以詩為詞」開創豪放派，至辛棄疾發揚光大。'
+          },
+          {
+            type: 'dial',
+            shortLabel: '5.元曲解放',
+            typeBadge: '第 5 關｜終極密碼輪盤（20分）',
+            title: '大都戲曲院：元曲口語解放 ＆ 終極金鎖',
+            scenario: '轉動下方 4 個密碼撥盤切換正確選項，解開最後一道時空鎖！',
+            img: 'https://drive.google.com/thumbnail?id=1tMZB7q0FoWPrhw7QpLTbHXe8uRgPoGlY&sz=w1200',
+            dials: [
+              { id: 'v5_1', question: '元曲句中多加的口語虛字稱為什麼？', options: ['請點擊選擇...', '詞牌', '襯字', '楔子'], correctIndex: 2 },
+              { id: 'v5_2', question: '元雜劇劇本中，表示「動作與表情」的術語是？', options: ['請點擊選擇...', '科', '白', '折'], correctIndex: 1 },
+              { id: 'v5_3', question: '詩、詞、曲三者的語言風格口訣依序為何？', options: ['請點擊選擇...', '詩俗、詞莊、曲媚', '詩媚、詞俗、曲莊', '詩莊、詞媚、曲俗'], correctIndex: 3 },
+              { id: 'v5_4', question: '與漢賦、唐詩、宋詞並稱「中國四大韻文」的是？', options: ['請點擊選擇...', '元曲', '楚辭', '樂府'], correctIndex: 1 }
+            ],
+            takeaway: '元曲在宋詞基礎上加入口語「襯字」、結合動作「科」與對話「白」演故事，語言風格呈現「詩莊、詞媚、曲俗」。'
+          }
+        ]
+      },
+
+      prose: {
+        id: 'prose',
+        badge: '第二部曲 ‧ 散文篇',
+        title: '散文與駢文的百年筆戰',
+        subtitle: '先秦諸子史傳 ➔ 魏晉非駢文辨析 ➔ 唐宋古文 ➔ 明清小品與臺灣文獻',
+        certTitle: '散文脈絡修復結案證書',
+        certDesc1: '順利穿越先秦、兩漢、魏晉、唐宋、明清五大散文資料庫，',
+        certDesc2: '成功釐清駢散消長規律與一至六冊核心古文座標。',
+        accentColor: '#2F5D50',
+        stages: [
+          {
+            type: 'order',
+            shortLabel: '1.先秦兩漢',
+            typeBadge: '第 1 關｜因果時間軸排序（20分）',
+            title: '先秦兩漢：說理散文與史傳體例的演進',
+            scenario: '請依「時間先後與文體成熟過程」，依序點擊排出下列 4 張演化事件卡（第 1 步 ➔ 第 4 步）！',
+            img: 'https://drive.google.com/thumbnail?id=1aNhVVUkzMrvOQ3LzHGU3ONUDpy8fN833&sz=w1200',
+            items: [
+              { id: 'p1_3', correctPos: 2, short: '對話體與專題論文', text: '【對話體與專題論文】戰國中末期發展為《孟子》、《莊子》〈庖丁解牛〉長篇對話，至《荀子》《韓非子》成成熟論說文。' },
+              { id: 'p1_1', correctPos: 0, short: '春秋史傳萌芽', text: '【春秋史傳萌芽】《春秋》記事簡略三言兩語；《左傳》（如〈燭之武退秦師〉）篇幅完整，開啟國語體史傳。' },
+              { id: 'p1_4', correctPos: 3, short: '紀傳體與斷代史', text: '【紀傳體與斷代史】西漢司馬遷《史記》（〈鴻門宴〉）開創紀傳體之祖；東漢班固《漢書》成為斷代史之祖。' },
+              { id: 'p1_2', correctPos: 1, short: '戰國初語錄體', text: '【戰國初語錄體】由弟子記錄師長言行，形成談話問答為主的「語錄體」（如《論語》、《墨子》）。' }
+            ],
+            correctSeqText: '1.春秋史傳萌芽 ➔ 2.戰國初語錄體 ➔ 3.對話體與專題論文 ➔ 4.紀傳體與斷代史',
+            takeaway: '先秦諸子由「語錄體（論語）➔ 對話體（孟莊）➔ 成熟論說（荀韓）」；史傳則由《左傳》演進至《史記》（紀傳體）與《漢書》（斷代史）。'
+          },
+          {
+            type: 'bucket',
+            shortLabel: '2.六朝駢散',
+            typeBadge: '第 2 關｜真假駢文大鑑定（20分）',
+            title: '六朝警報：辨識「駢文」與課本裡的「非駢文」',
+            scenario: '魏晉南北朝是駢文全盛期，但許多課本選文其實是「非駢文」！請將 6 張卡片放入正確陣營箱。',
+            img: 'https://drive.google.com/thumbnail?id=17LNyUWaDtBJqvDaUTb4f-Z-voenBSK1h&sz=w1200',
+            leftTitle: '✨ 駢文特色與代表箱',
+            rightTitle: '🍃 非駢文（散句/筆記/應用）箱',
+            cards: [
+              { id: 'p2_1', text: '講究對偶、四六句法、平仄和諧與多用典故', target: 'left' },
+              { id: 'p2_2', text: '南朝宋・劉義慶《世說新語選》（志人筆記）', target: 'right' },
+              { id: 'p2_3', text: '徐陵、庾信〈哀江南賦序〉、李商隱《樊南四六集》', target: 'left' },
+              { id: 'p2_4', text: '東晉・陶淵明〈桃花源記〉、王羲之〈蘭亭集序〉', target: 'right' },
+              { id: 'p2_5', text: '詞藻華麗雕琢，追求鍊字煉意（六朝文風代表）', target: 'left' },
+              { id: 'p2_6', text: '三國・諸葛亮〈出師表〉（奏議類應用公文）', target: 'right' }
+            ],
+            takeaway: '高頻考點：《世說新語》、〈桃花源記〉、〈出師表〉、〈蘭亭集序〉雖屬魏晉南北朝作品，但全都是「非駢文」！'
+          },
+          {
+            type: 'bug',
+            shortLabel: '3.唐宋古文',
+            typeBadge: '第 3 關｜古文運動抓錯（20分）',
+            title: '唐宋古文運動：抓出檔案裡的 3 個錯誤！',
+            scenario: '下方 6 句關於「唐宋古文運動與課本選文」的敘述中混入了 3 句錯誤觀念，請點擊抓出它們！',
+            img: 'https://drive.google.com/thumbnail?id=1el4xqb01yo8XpodOFUFDC24bxf4zXSMV&sz=w1200',
+            hint: '提示：注意韓愈的語言主張、〈師說〉寫作對象與〈岳陽樓記〉體裁',
+            statements: [
+              { id: 'p3_1', isWrong: false, text: '1. 唐代韓愈、柳宗元發起古文運動，反對六朝以來華而不實的駢文（四六文）。' },
+              { id: 'p3_2', isWrong: true,  text: '2. 韓愈提出「文以載道」，主張寫作應大量模仿前人詞句，越華麗越好。' },
+              { id: 'p3_3', isWrong: false, text: '3. 柳宗元〈種樹郭橐駝傳〉透過種樹「順木之天」，諷諭為官治國應順應民情。' },
+              { id: 'p3_4', isWrong: true,  text: '4. 韓愈〈師說〉的寫作背景，是因為當時唐代平民百姓不願尊重老師而作。' },
+              { id: 'p3_5', isWrong: false, text: '5. 宋代歐陽脩繼承古文運動，主張「平易暢通」，寫成〈醉翁亭記〉展現與民同樂胸懷。' },
+              { id: 'p3_6', isWrong: true,  text: '6. 范仲淹〈岳陽樓記〉與沈括《夢溪筆談》，都是結構嚴謹的純粹「駢文」代表作。' }
+            ],
+            takeaway: '韓愈主張「唯陳言之務去」，〈師說〉針對士大夫恥學於師而作；〈岳陽樓記〉為駢散夾雜，《夢溪筆談》為筆記體。'
+          },
+          {
+            type: 'match',
+            shortLabel: '4.明清流派',
+            typeBadge: '第 4 關｜明清流派連線（20分）',
+            title: '明清文壇：擬古、性靈與雅潔的流變',
+            scenario: '請先點左側「明清流派/作家」，再點右側「核心文學主張」完成 4 組正確連線！',
+            img: 'https://drive.google.com/thumbnail?id=1MylgBVy-yIy7p-3oJWLW1SLw0NUw5IHJ&sz=w1200',
+            left: [
+              { id: 'p4_l1', label: '明代・前後七子（李夢陽等）', match: 'p4_r3' },
+              { id: 'p4_l2', label: '明代・公安派三袁（袁宏道等）', match: 'p4_r1' },
+              { id: 'p4_l3', label: '明代・張岱與李贄', match: 'p4_r4' },
+              { id: 'p4_l4', label: '清代・桐城派（方苞、姚鼐）', match: 'p4_r2' }
+            ],
+            right: [
+              { id: 'p4_r1', desc: '提出「性靈說」，主張「獨抒性靈，不拘格套」，開拓小品文' },
+              { id: 'p4_r2', desc: '強調「義法」（言之有物、言之有序），文章力求「雅潔」' },
+              { id: 'p4_r3', desc: '提倡復古，主張「文必秦漢，詩必盛唐」，以摹擬為創作' },
+              { id: 'p4_r4', desc: '反對擬古堆砌典故，以清新自由的白描語言寫作小品文' }
+            ],
+            takeaway: '明清散文脈絡：前後七子擬古 ➔ 公安派三袁「獨抒性靈」與晚明小品文 ➔ 清代桐城派「義法、雅潔」。'
+          },
+          {
+            type: 'dial',
+            shortLabel: '5.實用經典',
+            typeBadge: '第 5 關｜終極密碼輪盤（20分）',
+            title: '明清實用經典與臺灣文獻定錨',
+            scenario: '轉動下方 4 個密碼撥盤，為課本學過的明清經典與臺灣文獻選擇精準定位！',
+            img: 'https://drive.google.com/thumbnail?id=1vWVp1FeCqklhKIf68urtBVe2wi-Ze6jK&sz=w1200',
+            dials: [
+              { id: 'p5_1', question: '明代劉基《郁離子》主要透過哪種文體寄託治國理想？', options: ['請點擊選擇...', '奏議公文', '寓言故事', '山水遊記'], correctIndex: 2 },
+              { id: 'p5_2', question: '明代宋應星《天工開物》被譽為世界上首部哪類百科著作？', options: ['請點擊選擇...', '農工業生產技術', '神怪志異小說', '聲韻格律辭典'], correctIndex: 1 },
+              { id: 'p5_3', question: '清代沈葆楨〈臺煤減稅片〉在文體上屬於何種應用文書？', options: ['請點擊選擇...', '私人書信', '上行奏摺（奏議類）', '碑誌銘文'], correctIndex: 2 },
+              { id: 'p5_4', question: '〈清代臺灣鐵路買票收費章程〉收錄於唐贊袞哪部文獻？', options: ['請點擊選擇...', '《夢溪筆談》', '《世說新語》', '《臺陽見聞錄》'], correctIndex: 3 }
+            ],
+            takeaway: '明代劉基《郁離子》為寓言、宋應星《天工開物》為農工業科技百科；清代〈臺煤減稅片〉與鐵路章程為臺灣重要古典應用文獻。'
+          }
+        ]
+      },
+
+      novel: {
+        id: 'novel',
+        badge: '第三部曲 ‧ 小說篇',
+        title: '說書人公會：小說演化史',
+        subtitle: '寓言與世說新語 ➔ 唐傳奇 ➔ 宋話本 ➔ 三國演義・儒林外史・紅樓夢',
+        certTitle: '小說脈絡修復結案證書',
+        certDesc1: '順利穿越先秦寓言、六朝筆記、唐傳奇、宋話本至明清章回，',
+        certDesc2: '成功修復文言與白話雙線小說演化檔案並取得說書人認證。',
+        accentColor: '#92400E',
+        stages: [
+          {
+            type: 'bucket',
+            shortLabel: '1.寓言與筆記',
+            typeBadge: '第 1 關｜源頭雙陣營分類（20分）',
+            title: '小說源頭：哲理寓言 vs 魏晉志人筆記',
+            scenario: '早期小說尚未成熟，請將《世說新語》、〈種樹郭橐駝傳〉、《郁離子選》等線索卡放入正確陣營箱！',
+            img: 'https://drive.google.com/thumbnail?id=18M7zTUyo9l3Jal2V27OEmby9cMPXjolQ&sz=w1200',
+            leftTitle: '💡 哲理與諷諭寓言箱',
+            rightTitle: '🎭 魏晉志人筆記箱',
+            cards: [
+              { id: 'n1_1', text: '藉故事寄託道理（言在此而意在彼），先秦莊子最大宗', target: 'left' },
+              { id: 'n1_2', text: '專記魏晉名士言行風度、清談與軼聞瑣事', target: 'right' },
+              { id: 'n1_3', text: '唐代・柳宗元〈種樹郭橐駝傳〉（借種樹諷諭為官治國）', target: 'left' },
+              { id: 'n1_4', text: '南朝宋・劉義慶《世說新語》（全書分三十六門）', target: 'right' },
+              { id: 'n1_5', text: '明代・劉基《郁離子選》（藉〈魯般〉等針砭時弊）', target: 'left' },
+              { id: 'n1_6', text: '〈絕妙好辭〉、〈雪夜訪戴〉等展現名士真性情短篇', target: 'right' }
+            ],
+            takeaway: '寓言藉故事寄託哲理（如〈種樹郭橐駝傳〉、《郁離子》）；《世說新語》則屬魏晉六朝「志人筆記小說」，勾勒名士風度。'
+          },
+          {
+            type: 'match',
+            shortLabel: '2.唐宋與名著',
+            typeBadge: '第 2 關｜經典名作定位連線（20分）',
+            title: '從唐代傳奇成熟到明清章回四大名著',
+            scenario: '請將左側「重要文體或經典作品」與右側「文學史地位與特色」完成 4 組連線！',
+            img: 'https://drive.google.com/thumbnail?id=1yyUXAw8VK2LKLEkWW1sTDskWUACzbVu_&sz=w1200',
+            left: [
+              { id: 'n2_l1', label: '唐代・文言短篇傳奇', match: 'n2_r3' },
+              { id: 'n2_l2', label: '元末明初・羅貫中《三國演義》', match: 'n2_r1' },
+              { id: 'n2_l3', label: '清代・吳敬梓《儒林外史》', match: 'n2_r4' },
+              { id: 'n2_l4', label: '清代・曹雪芹《紅樓夢》', match: 'n2_r2' }
+            ],
+            right: [
+              { id: 'n2_r1', desc: '在宋元《三國志平話》講史基礎上發展的「歷史演義」章回小說' },
+              { id: 'n2_r2', desc: '寫賈寶玉、林黛玉與家族興衰，古典白話章回小說登峰造極之作' },
+              { id: 'n2_r3', desc: '結構完整、人物鮮明（如〈虬髯客傳〉），標誌中國小說正式成熟' },
+              { id: 'n2_r4', desc: '批判科舉制度與讀書人熱衷功名醜態的「諷刺小說」代表' }
+            ],
+            takeaway: '唐傳奇標誌小說成熟；元明清白話章回小說則有歷史演義《三國演義》、諷刺小說《儒林外史》及巔峰之作《紅樓夢》。'
+          },
+          {
+            type: 'bug',
+            shortLabel: '3.文白與體裁',
+            typeBadge: '第 3 關｜說書公會抓錯（20分）',
+            title: '跨朝代防呆檢測：抓出 3 個錯誤敘述！',
+            scenario: '下方 6 句關於小說演變與課本選文的敘述中混入了 3 句錯誤觀念，請點擊抓出它們！',
+            img: 'https://drive.google.com/thumbnail?id=1vAaE5o1CEVXib_uY0uyUkWWFcPy9SJDu&sz=w1200',
+            hint: '提示：注意《世說新語》的語言與結構、章回小說的文白屬性、以及《聊齋》分類',
+            statements: [
+              { id: 'n3_1', isWrong: false, text: '1. 先秦《莊子》是寓言最大宗；唐代柳宗元〈種樹郭橐駝傳〉將寓言擴大為單篇文章。' },
+              { id: 'n3_2', isWrong: true,  text: '2. 南朝宋劉義慶《世說新語》屬於「白話長篇章回小說」，全書共有三十六回。' },
+              { id: 'n3_3', isWrong: false, text: '3. 宋代都市繁榮，市井說書人改用通俗的「白話文」講故事，其底本稱為「話本」。' },
+              { id: 'n3_4', isWrong: true,  text: '4. 元末明初羅貫中《三國演義》與清代曹雪芹《紅樓夢》，都是用文言文寫成的短篇傳奇。' },
+              { id: 'n3_5', isWrong: false, text: '5. 清代吳敬梓《儒林外史》深刻諷刺科舉制度下的知識分子百態，是諷刺小說代表。' },
+              { id: 'n3_6', isWrong: true,  text: '6. 明代劉基《郁離子》與清代蒲松齡《聊齋志異》，都是描寫晚清官場腐敗的「譴責小說」。' }
+            ],
+            takeaway: '《世說新語》是文言筆記（分三十六門）；《三國演義》《紅樓夢》是白話章回；《聊齋志異》是清代文言短篇志怪巔峰。'
+          },
+          {
+            type: 'order',
+            shortLabel: '4.小說時間軸',
+            typeBadge: '第 4 關｜因果時間軸排序（20分）',
+            title: '跟著經典作品走過小說演化史',
+            scenario: '請依「時間先後與小說體製演進脈絡」，依序點擊排出下列 4 張演化事件卡（第 1 步 ➔ 第 4 步）！',
+            img: 'https://drive.google.com/thumbnail?id=1sLZz3Mph1HHTmzTyIPvCdjwY3dxxv6mD&sz=w1200',
+            items: [
+              { id: 'n4_3', correctPos: 2, short: '宋代白話話本', text: '【宋代白話話本】都市市民娛樂發達，說書人改用白話講述歷史平話（如《三國志平話》），成章回前身。' },
+              { id: 'n4_1', correctPos: 0, short: '先秦六朝筆記', text: '【先秦六朝筆記】先秦寓言（《莊子》）與六朝志人筆記（《世說新語》）篇幅簡短，結構尚不完整。' },
+              { id: 'n4_4', correctPos: 3, short: '元明清章回巔峰', text: '【元明清章回巔峰】分章標回、設置懸念，從《三國演義》發展至《儒林外史》與《紅樓夢》達最高峰。' },
+              { id: 'n4_2', correctPos: 1, short: '唐代文言傳奇', text: '【唐代文言傳奇】文人有意識地創作情節曲折、人物生動的文言短篇小說，標誌中國小說正式成熟。' }
+            ],
+            correctSeqText: '1.先秦六朝筆記 ➔ 2.唐代文言傳奇 ➔ 3.宋代白話話本 ➔ 4.元明清章回巔峰',
+            takeaway: '小說演化脈絡：先秦六朝零星寓言筆記 ➔ 唐代文言短篇傳奇成熟 ➔ 宋代市井白話話本 ➔ 元明清長篇章回小說巔峰。'
+          },
+          {
+            type: 'dial',
+            shortLabel: '5.經典總檢閱',
+            typeBadge: '第 5 關｜終極密碼輪盤（20分）',
+            title: '六大核心文本與小說常識總檢閱',
+            scenario: '轉動下方 4 個密碼撥盤，快速檢核你對課本學過的小說與寓言作品的掌握度！',
+            img: 'https://drive.google.com/thumbnail?id=1e0CUln1OZLD27xgjYteJq5WNC9Uw28v_&sz=w1200',
+            dials: [
+              { id: 'n5_1', question: '《世說新語》記載魏晉名士言行風度，在六朝筆記中屬於哪一類？', options: ['請點擊選擇...', '志怪小說', '志人小說', '譴責小說'], correctIndex: 2 },
+              { id: 'n5_2', question: '柳宗元〈種樹郭橐駝傳〉與劉基《郁離子》，兩者皆善用哪種手法？', options: ['請點擊選擇...', '寓言託喻', '章回懸念', '駢四驪六'], correctIndex: 1 },
+              { id: 'n5_3', question: '哪部章回小說特別著重刻劃科舉制度下讀書人的虛偽與辛酸？', options: ['請點擊選擇...', '《世說新語》', '《三國演義》', '《儒林外史》'], correctIndex: 3 },
+              { id: 'n5_4', question: '下列關於古典小說「文言 vs 白話」的歸類，哪組完全正確？', options: ['請點擊選擇...', '世說新語文言；三國演義、紅樓夢白話', '紅樓夢文言；世說新語白話', '三者全都是文言短篇'], correctIndex: 1 }
+            ],
+            takeaway: '掌握關鍵區分：《世說新語》與《郁離子》為文言短篇；《三國演義》、《儒林外史》、《紅樓夢》皆為白話長篇章回小說。'
+          }
+        ]
+      }
+    };
+
+    const appState = {
+      isLoggedIn: false,
+      student: { studentId: '', className: '', seatNo: '', studentName: '' },
+      photoDataUrl: null,
+      bestScores: {},
+      currentThemeKey: null,
+      isGrandCertMode: false,
+      stageIndex: 0,
+      startTime: null,
+      duration: 0,
+      stageResults: [],
+
+      bucketSelected: null,
+      bucketMap: {},
+      orderList: [],
+      bugPicked: [],
+      matchActiveLeft: null,
+      matchPairs: {},
+      dialValues: []
+    };
+
+    window.addEventListener('DOMContentLoaded', function() {
+      const savedSession = sessionStorage.getItem('chrono_student_session');
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          appState.isLoggedIn = true;
+          appState.student = parsed.student;
+          appState.bestScores = parsed.bestScores || {};
+          updateProfileUI();
+        } catch (e) {}
+      }
+      renderLobbyCards();
+    });
+
+    window.studentLogin = async function() {
+      const loginId = document.getElementById('loginIdInput').value.trim();
+      const password = document.getElementById('loginPassInput').value.trim();
+      const errEl = document.getElementById('loginErrorMsg');
+      const btn = document.getElementById('btnStudentLogin');
+
+      if (!loginId || !password) {
+        errEl.textContent = '⚠️ 請輸入「學生 ID」與「密碼」';
+        errEl.classList.remove('hidden-panel');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在驗證探員身分...';
+      errEl.classList.add('hidden-panel');
+
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', loginId: loginId, password: password })
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+          appState.isLoggedIn = true;
+          appState.student = data.student;
+          appState.bestScores = data.bestScores || {};
+          saveSession();
+          updateProfileUI();
+          renderLobbyCards();
+        } else {
+          errEl.textContent = '❌ ' + (data.message || '帳號或密碼錯誤');
+          errEl.classList.remove('hidden-panel');
+        }
+      } catch (e) {
+        errEl.textContent = '⚠️ 無法連線至驗證伺服器，請確認網路狀態或 GAS 部署設定。';
+        errEl.classList.remove('hidden-panel');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '確認登入探員身分 ➔';
+      }
+    };
+
+    function saveSession() {
+      sessionStorage.setItem('chrono_student_session', JSON.stringify({
+        student: appState.student,
+        bestScores: appState.bestScores
+      }));
+    }
+
+    function updateProfileUI() {
+      if (!appState.isLoggedIn) {
+        document.getElementById('loginBox').classList.remove('hidden-panel');
+        document.getElementById('loggedInProfileBox').classList.add('hidden-panel');
+        document.getElementById('headerStatus').classList.add('hidden-panel');
+        return;
+      }
+
+      document.getElementById('loginBox').classList.add('hidden-panel');
+      document.getElementById('loggedInProfileBox').classList.remove('hidden-panel');
+      document.getElementById('headerStatus').classList.remove('hidden-panel');
+
+      const st = appState.student;
+      document.getElementById('headerStudentInfo').textContent = `${st.className} ${st.seatNo}號 ${st.studentName}`;
+      document.getElementById('profileIdBadge').textContent = `ID: ${st.studentId}`;
+      document.getElementById('profileNameTitle').textContent = `${st.className} ${st.seatNo}號 ${st.studentName} 探員`;
+
+      const passedCount = ['verse', 'prose', 'novel'].filter(k => (appState.bestScores[k] || 0) >= 60).length;
+      document.getElementById('certCountText').textContent = `${passedCount} / 3 張`;
+
+      const grandBtn = document.getElementById('btnGrandCert');
+      if (passedCount === 3) {
+        grandBtn.classList.remove('hidden-panel');
+      } else {
+        grandBtn.classList.add('hidden-panel');
+      }
+    }
+
+    window.studentLogout = function() {
+      sessionStorage.removeItem('chrono_student_session');
+      appState.isLoggedIn = false;
+      appState.student = { studentId: '', className: '', seatNo: '', studentName: '' };
+      appState.bestScores = {};
+      clearPhoto();
+      updateProfileUI();
+      renderLobbyCards();
+      showPanel('panelLobby');
+    };
+
+    function renderLobbyCards() {
+      const grid = document.getElementById('themeCardsGrid');
+      grid.innerHTML = Object.values(THEMES).map(function(t) {
+        const bestScore = appState.bestScores[t.id];
+        let statusBadge = `<span class="bg-stone-200 text-stone-700 text-xs font-bold px-2.5 py-0.5 rounded-full">尚未挑戰</span>`;
+        if (bestScore !== undefined) {
+          if (bestScore >= 60) {
+            statusBadge = `<span class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">🏅 已獲證書 (${bestScore}分)</span>`;
+          } else {
+            statusBadge = `<span class="bg-rose-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">⚠️ 未達60分 (${bestScore}分)</span>`;
+          }
+        }
+
+        return `
+          <div class="rounded-2xl border-2 border-[#E5DFD5] hover:border-[#A63429] bg-[#FAF8F5] p-5 flex flex-col justify-between transition shadow-sm hover:shadow-md">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-bold text-white px-2.5 py-1 rounded" style="background-color: ${t.accentColor}">${t.badge}</span>
+                ${statusBadge}
+              </div>
+              <h4 class="font-serif-tc text-xl font-bold text-[#2C2A29] mb-1.5">${t.title}</h4>
+              <p class="text-xs text-stone-600 leading-relaxed mb-4">${t.subtitle}</p>
+            </div>
+            <button type="button" onclick="window.launchTheme('${t.id}')"
+              class="w-full py-2.5 px-4 rounded-xl text-white font-bold text-sm shadow transition cursor-pointer hover:opacity-90"
+              style="background-color: ${t.accentColor}">
+              🚀 進入挑戰（共 5 關）
+            </button>
+          </div>`;
+      }).join('');
+    }
+
+    function showPanel(panelId) {
+      ['panelLobby', 'panelPlaying', 'panelResult'].forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden-panel', id !== panelId);
+      });
+    }
+
+    window.backToLobby = function() {
+      updateProfileUI();
+      renderLobbyCards();
+      showPanel('panelLobby');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.handlePhotoUpload = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const size = 400;
+          const offCanvas = document.createElement('canvas');
+          offCanvas.width = size;
+          offCanvas.height = size;
+          const ctx = offCanvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          appState.photoDataUrl = offCanvas.toDataURL('image/jpeg', 0.85);
+
+          document.getElementById('profileAvatarPlaceholder').classList.add('hidden-panel');
+          const pImg = document.getElementById('photoPreviewImg');
+          pImg.src = appState.photoDataUrl;
+          pImg.classList.remove('hidden-panel');
+
+          const hImg = document.getElementById('headerAvatar');
+          hImg.src = appState.photoDataUrl;
+          hImg.classList.remove('hidden-panel');
+
+          document.getElementById('selfieLabel').textContent = '🔄 更換照片';
+          document.getElementById('btnClearPhoto').classList.remove('hidden-panel');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearPhoto = function() {
+      appState.photoDataUrl = null;
+      const inp = document.getElementById('selfieInput');
+      if (inp) inp.value = '';
+      document.getElementById('photoPreviewImg').classList.add('hidden-panel');
+      document.getElementById('headerAvatar').classList.add('hidden-panel');
+      document.getElementById('profileAvatarPlaceholder').classList.remove('hidden-panel');
+      document.getElementById('selfieLabel').textContent = '📷 拍攝證件照（選填）';
+      document.getElementById('btnClearPhoto').classList.add('hidden-panel');
+    };
+
+    window.launchTheme = function(themeKey) {
+      if (!appState.isLoggedIn) {
+        alert('⚠️ 請先在上方輸入「學生 ID 與密碼」登入探員身分喔！');
+        document.getElementById('loginIdInput').focus();
+        return;
+      }
+
+      appState.currentThemeKey = themeKey;
+      appState.isGrandCertMode = false;
+      appState.stageIndex = 0;
+      appState.stageResults = [];
+      appState.startTime = Date.now();
+
+      showPanel('panelPlaying');
+      loadStage(0);
+    };
+
+    window.replayCurrentTheme = function() {
+      window.launchTheme(appState.currentThemeKey);
+    };
+
+    function loadStage(idx) {
+      appState.stageIndex = idx;
+      const theme = THEMES[appState.currentThemeKey];
+      const st = theme.stages[idx];
+
+      document.getElementById('playingThemeBadge').textContent = `${theme.badge}｜${theme.title}`;
+      document.getElementById('playingStageNum').textContent = idx + 1;
+      document.getElementById('stageTypeBadge').textContent = st.typeBadge;
+      document.getElementById('stageTitle').textContent = st.title;
+      document.getElementById('stageScenario').textContent = '【現場情境】' + st.scenario;
+
+      const imgEl = document.getElementById('stageImg');
+      imgEl.style.display = 'block';
+      imgEl.src = st.img;
+
+      document.getElementById('stageWarn').classList.add('hidden-panel');
+
+      const btnNext = document.getElementById('btnNextStage');
+      if (idx < 4) {
+        btnNext.textContent = `確認並進入第 ${idx + 2} 關 ➔`;
+        btnNext.className = 'w-full sm:w-auto bg-[#2F5D50] hover:bg-[#22463C] text-white font-bold px-7 py-3 rounded-xl shadow transition cursor-pointer';
+      } else {
+        btnNext.textContent = '🔓 完成全部修復並結算成績 ✓';
+        btnNext.className = 'w-full sm:w-auto bg-[#A63429] hover:bg-[#8C281F] text-white font-bold px-8 py-3.5 rounded-xl shadow-lg text-base transition cursor-pointer';
+      }
+
+      document.getElementById('progressBar').innerHTML = theme.stages.map(function(item, i) {
+        let cls = 'bg-stone-100 text-stone-400 border-stone-200';
+        let txt = item.shortLabel;
+        if (i < idx) {
+          cls = 'bg-[#2F5D50] text-white border-[#2F5D50]';
+          txt = '✓ ' + item.shortLabel;
+        } else if (i === idx) {
+          cls = 'bg-[#A63429] text-white border-[#A63429] shadow';
+        }
+        return `<div class="py-2 px-1 rounded-lg text-[11px] sm:text-xs font-bold transition border ${cls}">${txt}</div>`;
+      }).join('');
+
+      ['uiBucket', 'uiOrder', 'uiBug', 'uiMatch', 'uiDial'].forEach(id => document.getElementById(id).classList.add('hidden-panel'));
+
+      if (st.type === 'bucket') {
+        appState.bucketSelected = null;
+        appState.bucketMap = {};
+        document.getElementById('bucketLeftTitle').textContent = st.leftTitle;
+        document.getElementById('bucketRightTitle').textContent = st.rightTitle;
+        document.getElementById('uiBucket').classList.remove('hidden-panel');
+        renderBucketUI();
+      } else if (st.type === 'order') {
+        appState.orderList = [];
+        document.getElementById('uiOrder').classList.remove('hidden-panel');
+        renderOrderUI();
+      } else if (st.type === 'bug') {
+        appState.bugPicked = [];
+        document.getElementById('bugHint').textContent = st.hint;
+        document.getElementById('uiBug').classList.remove('hidden-panel');
+        renderBugUI();
+      } else if (st.type === 'match') {
+        appState.matchActiveLeft = null;
+        appState.matchPairs = {};
+        document.getElementById('uiMatch').classList.remove('hidden-panel');
+        renderMatchUI();
+      } else if (st.type === 'dial') {
+        appState.dialValues = st.dials.map(() => 0);
+        document.getElementById('uiDial').classList.remove('hidden-panel');
+        renderDialUI();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderBucketUI() {
+      const st = THEMES[appState.currentThemeKey].stages[appState.stageIndex];
+      const unplaced = st.cards.filter(c => !appState.bucketMap[c.id]);
+
+      document.getElementById('bucketPool').innerHTML = unplaced.length
+        ? unplaced.map(c => {
+            const cls = appState.bucketSelected === c.id ? 'border-[#A63429] bg-[#A63429] text-white scale-105' : 'border-stone-300 bg-white hover:border-[#2F5D50]';
+            return `<button type="button" onclick="window.selectBucketCard('${c.id}')" class="px-3.5 py-2 rounded-lg text-sm font-bold border-2 transition cursor-pointer ${cls}">${c.text}</button>`;
+          }).join('')
+        : '<span class="text-sm text-[#2F5D50] font-bold">✨ 所有線索卡皆已放入陣營箱！（點擊箱內卡片可取出）</span>';
+
+      document.getElementById('bucketLeftItems').innerHTML = st.cards.filter(c => appState.bucketMap[c.id] === 'left').map(c =>
+        `<span onclick="event.stopPropagation(); window.unassignBucket('${c.id}')" class="px-3 py-1.5 bg-[#2F5D50] text-white text-xs font-bold rounded-lg cursor-pointer">${c.text} ✕</span>`
+      ).join('');
+
+      document.getElementById('bucketRightItems').innerHTML = st.cards.filter(c => appState.bucketMap[c.id] === 'right').map(c =>
+        `<span onclick="event.stopPropagation(); window.unassignBucket('${c.id}')" class="px-3 py-1.5 bg-[#A63429] text-white text-xs font-bold rounded-lg cursor-pointer">${c.text} ✕</span>`
+      ).join('');
+
+      document.getElementById('bucketBoxLeft').className = 'cursor-pointer rounded-xl border-2 p-4 transition min-h-[145px] ' + (appState.bucketSelected ? 'border-[#2F5D50] bg-[#2F5D50]/5' : 'border-stone-300 bg-[#FAF8F5]');
+      document.getElementById('bucketBoxRight').className = 'cursor-pointer rounded-xl border-2 p-4 transition min-h-[145px] ' + (appState.bucketSelected ? 'border-[#A63429] bg-[#A63429]/5' : 'border-stone-300 bg-[#FAF8F5]');
+    }
+    window.selectBucketCard = function(id) { appState.bucketSelected = id; renderBucketUI(); };
+    window.assignBucket = function(side) {
+      if (!appState.bucketSelected) return;
+      appState.bucketMap[appState.bucketSelected] = side;
+      appState.bucketSelected = null;
+      document.getElementById('stageWarn').classList.add('hidden-panel');
+      renderBucketUI();
+    };
+    window.unassignBucket = function(id) { delete appState.bucketMap[id]; renderBucketUI(); };
+
+    function renderOrderUI() {
+      const st = THEMES[appState.currentThemeKey].stages[appState.stageIndex];
+      document.getElementById('orderedList').innerHTML = appState.orderList.length
+        ? appState.orderList.map((id, idx) => {
+            const item = st.items.find(i => i.id === id);
+            return `<div onclick="window.removeOrderItem(${idx})" class="cursor-pointer flex items-center gap-3 p-3 bg-white border-2 border-[#2F5D50] rounded-xl shadow-sm">
+              <span class="w-7 h-7 rounded-full bg-[#2F5D50] text-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="text-sm font-bold text-[#2C2A29]">${item.text}</span></div>`;
+          }).join('')
+        : '<div class="text-center text-stone-400 text-sm py-10">請從下方依序點擊事件卡，建立演化順序...</div>';
+
+      document.getElementById('orderPoolList').innerHTML = st.items.filter(i => !appState.orderList.includes(i.id)).map(item =>
+        `<button type="button" onclick="window.addOrderItem('${item.id}')" class="text-left p-3.5 rounded-xl border border-stone-300 bg-stone-50 hover:border-[#A63429] hover:bg-white transition text-sm font-medium cursor-pointer">➕ ${item.text}</button>`
+      ).join('');
+    }
+    window.addOrderItem = function(id) { appState.orderList.push(id); document.getElementById('stageWarn').classList.add('hidden-panel'); renderOrderUI(); };
+    window.removeOrderItem = function(idx) { appState.orderList.splice(idx, 1); renderOrderUI(); };
+    window.clearOrder = function() { appState.orderList = []; renderOrderUI(); };
+
+    function renderBugUI() {
+      const st = THEMES[appState.currentThemeKey].stages[appState.stageIndex];
+      document.getElementById('bugCount').textContent = appState.bugPicked.length;
+      document.getElementById('bugList').innerHTML = st.statements.map(item => {
+        const picked = appState.bugPicked.includes(item.id);
+        const btnCls = picked ? 'border-[#A63429] bg-rose-50 text-[#A63429] font-bold' : 'border-stone-200 bg-[#FAF8F5] hover:border-stone-400 text-[#2C2A29]';
+        const badgeCls = picked ? 'bg-[#A63429] text-white' : 'bg-white border text-stone-500';
+        return `<button type="button" onclick="window.toggleBugItem('${item.id}')" class="text-left p-4 rounded-xl border-2 transition flex items-center justify-between gap-3 cursor-pointer ${btnCls}">
+          <span class="text-sm md:text-base ${picked ? 'line-through' : ''}">${item.text}</span>
+          <span class="text-xs px-2.5 py-1 rounded shrink-0 font-bold ${badgeCls}">${picked ? '🚨 已抓出' : '抓錯'}</span></button>`;
+      }).join('');
+    }
+    window.toggleBugItem = function(id) {
+      const warn = document.getElementById('stageWarn');
+      warn.classList.add('hidden-panel');
+      const idx = appState.bugPicked.indexOf(id);
+      if (idx !== -1) {
+        appState.bugPicked.splice(idx, 1);
+      } else {
+        if (appState.bugPicked.length >= 3) {
+          warn.textContent = '⚠️ 最多只能標記 3 個錯誤句子（想改選請先點一下已選的句子取消）。';
+          warn.classList.remove('hidden-panel');
+          return;
+        }
+        appState.bugPicked.push(id);
+      }
+      renderBugUI();
+    };
+
+    function renderMatchUI() {
+      const st = THEMES[appState.currentThemeKey].stages[appState.stageIndex];
+      document.getElementById('matchLeftList').innerHTML = st.left.map(l => {
+        const isAct = appState.matchActiveLeft === l.id;
+        const isPaired = !!appState.matchPairs[l.id];
+        let cls = 'border-stone-200 bg-[#FAF8F5] hover:border-stone-400';
+        if (isAct) cls = 'border-[#A63429] bg-[#A63429] text-white';
+        else if (isPaired) cls = 'border-[#2F5D50] bg-emerald-50 text-[#2F5D50]';
+        return `<button type="button" onclick="window.selectMatchLeft('${l.id}')" class="w-full text-left p-3.5 rounded-xl border-2 font-bold text-sm transition flex justify-between items-center cursor-pointer ${cls}">
+          <span>${l.label}</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-white/80 text-stone-700">${isPaired ? '已配對 ✓' : '待配對'}</span></button>`;
+      }).join('');
+
+      document.getElementById('matchRightList').innerHTML = st.right.map(r => {
+        const linkedLeftId = Object.keys(appState.matchPairs).find(k => appState.matchPairs[k] === r.id);
+        const linkedLabel = linkedLeftId ? st.left.find(l => l.id === linkedLeftId).label : '';
+        let cls = 'border-stone-200 bg-white';
+        if (linkedLabel) cls = 'border-[#2F5D50] bg-emerald-50 font-bold text-[#2F5D50]';
+        else if (appState.matchActiveLeft) cls = 'border-amber-400 bg-amber-50/40 hover:bg-amber-100/60';
+        return `<button type="button" onclick="window.connectMatchRight('${r.id}')" class="w-full text-left p-3.5 rounded-xl border-2 text-sm transition cursor-pointer ${cls}">
+          <div>${r.desc}</div>
+          ${linkedLabel ? `<div class="text-xs text-stone-500 mt-1">🔗 已連結：${linkedLabel}</div>` : ''}</button>`;
+      }).join('');
+    }
+    window.selectMatchLeft = function(id) { appState.matchActiveLeft = id; document.getElementById('stageWarn').classList.add('hidden-panel'); renderMatchUI(); };
+    window.connectMatchRight = function(rightId) {
+      const warn = document.getElementById('stageWarn');
+      if (!appState.matchActiveLeft) {
+        warn.textContent = '👈 請先點選左側的一個項目，再點右側配對！';
+        warn.classList.remove('hidden-panel');
+        return;
+      }
+      for (const k in appState.matchPairs) {
+        if (appState.matchPairs[k] === rightId) delete appState.matchPairs[k];
+      }
+      appState.matchPairs[appState.matchActiveLeft] = rightId;
+      appState.matchActiveLeft = null;
+      warn.classList.add('hidden-panel');
+      renderMatchUI();
+    };
+
+    function renderDialUI() {
+      const st = THEMES[appState.currentThemeKey].stages[appState.stageIndex];
+      document.getElementById('dialGrid').innerHTML = st.dials.map((dial, idx) => {
+        const curVal = appState.dialValues[idx];
+        return `<div class="bg-[#FAF8F5] p-4 rounded-xl border border-[#E5DFD5] flex flex-col justify-between space-y-3">
+          <div><span class="text-xs font-bold text-[#A63429]">密碼鎖 0${idx + 1}</span>
+          <p class="font-bold text-sm md:text-base text-[#2C2A29] mt-1">${dial.question}</p></div>
+          <button type="button" onclick="window.cycleDial(${idx})" class="w-full py-3 px-4 rounded-xl bg-[#2C2A29] hover:bg-stone-800 text-amber-300 font-serif-tc font-bold text-base shadow flex items-center justify-between transition cursor-pointer">
+          <span>🔄 點擊切換：</span>
+          <span class="text-white underline decoration-amber-400 underline-offset-4">${dial.options[curVal]}</span></button></div>`;
+      }).join('');
+    }
+    window.cycleDial = function(idx) {
+      const st = THEMES[appState.currentThemeKey].stages[appState.stageIndex];
+      const dial = st.dials[idx];
+      let nextVal = (appState.dialValues[idx] + 1) % dial.options.length;
+      if (nextVal === 0) nextVal = 1;
+      appState.dialValues[idx] = nextVal;
+      document.getElementById('stageWarn').classList.add('hidden-panel');
+      renderDialUI();
+    };
+
+    window.submitCurrentStage = function() {
+      const theme = THEMES[appState.currentThemeKey];
+      const st = theme.stages[appState.stageIndex];
+      const warn = document.getElementById('stageWarn');
+      let pts = 0;
+      let feedback = st.takeaway;
+
+      if (st.type === 'bucket') {
+        if (st.cards.some(c => !appState.bucketMap[c.id])) {
+          warn.textContent = '⚠️ 還有線索卡沒有放入陣營箱喔！';
+          warn.classList.remove('hidden-panel');
+          return;
+        }
+        const correct = st.cards.filter(c => appState.bucketMap[c.id] === c.target).length;
+        pts = Math.round((correct / st.cards.length) * 20);
+      } else if (st.type === 'order') {
+        if (appState.orderList.length < 4) {
+          warn.textContent = '⚠️ 請點選全部 4 張事件卡完成時間軸排序！';
+          warn.classList.remove('hidden-panel');
+          return;
+        }
+        let correct = 0;
+        let seqNames = [];
+        appState.orderList.forEach((id, idx) => {
+          const item = st.items.find(i => i.id === id);
+          seqNames.push(`${idx + 1}.${item.short}`);
+          if (item && item.correctPos === idx) correct++;
+        });
+        pts = correct * 5;
+        if (pts < 20) {
+          feedback = `你的排序為【${seqNames.join(' ➔ ')}】；正確順序應為【${st.correctSeqText}】。${st.takeaway}`;
+        }
+      } else if (st.type === 'bug') {
+        if (appState.bugPicked.length < 3) {
+          warn.textContent = '⚠️ 總共有 3 個錯誤觀念，請找齊 3 句再前進！';
+          warn.classList.remove('hidden-panel');
+          return;
+        }
+        let correct = 0;
+        appState.bugPicked.forEach(id => {
+          const item = st.statements.find(s => s.id === id);
+          if (item && item.isWrong) correct++;
+        });
+        pts = correct === 3 ? 20 : correct * 6;
+      } else if (st.type === 'match') {
+        if (Object.keys(appState.matchPairs).length < 4) {
+          warn.textContent = '⚠️ 請完成全部 4 組連線配對！';
+          warn.classList.remove('hidden-panel');
+          return;
+        }
+        let correct = 0;
+        st.left.forEach(l => { if (appState.matchPairs[l.id] === l.match) correct++; });
+        pts = correct * 5;
+      } else if (st.type === 'dial') {
+        if (appState.dialValues.some(v => v === 0)) {
+          warn.textContent = '⚠️ 請點擊撥盤，確保 4 個密碼鎖都已轉出答案！';
+          warn.classList.remove('hidden-panel');
+          return;
+        }
+        let correct = 0;
+        st.dials.forEach((d, idx) => { if (appState.dialValues[idx] === d.correctIndex) correct++; });
+        pts = correct * 5;
+      }
+
+      appState.stageResults.push({
+        stageNum: appState.stageIndex + 1,
+        title: st.title,
+        score: pts,
+        takeaway: feedback
+      });
+
+      if (appState.stageIndex < 4) {
+        loadStage(appState.stageIndex + 1);
+      } else {
+        finishTheme();
+      }
+    };
+
+    function finishTheme() {
+      const theme = THEMES[appState.currentThemeKey];
+      appState.isGrandCertMode = false;
+      appState.duration = Math.round((Date.now() - appState.startTime) / 1000);
+      const totalScore = appState.stageResults.reduce((sum, r) => sum + r.score, 0);
+
+      const prevBest = appState.bestScores[theme.id];
+      if (prevBest === undefined || totalScore > prevBest) {
+        appState.bestScores[theme.id] = totalScore;
+        saveSession();
+      }
+
+      let rankTitle = '未達及格門檻';
+      if (totalScore === 100) rankTitle = '首席文心大宗師';
+      else if (totalScore >= 80) rankTitle = '金牌時空修復官';
+      else if (totalScore >= 60) rankTitle = '正式韻文守護員';
+
+      showPanel('panelResult');
+      document.getElementById('btnResultReplay').classList.remove('hidden-panel');
+      document.getElementById('breakdownSection').classList.remove('hidden-panel');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      document.getElementById('resultBreakdown').innerHTML = appState.stageResults.map(res => {
+        const boxCls = res.score === 20 ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/70 border-amber-200';
+        const txtCls = res.score === 20 ? 'text-emerald-700' : 'text-[#A63429]';
+        return `<div class="p-3.5 rounded-xl border ${boxCls}">
+          <div class="flex justify-between items-center font-bold text-sm mb-1">
+            <span>第 ${res.stageNum} 關：${res.title}</span>
+            <span class="${txtCls}">${res.score} / 20 分</span></div>
+          <p class="text-xs text-stone-600 leading-relaxed">${res.takeaway}</p></div>`;
+      }).join('');
+
+      if (totalScore < 60) {
+        document.getElementById('failNoticeBox').classList.remove('hidden-panel');
+        document.getElementById('certSuccessBox').classList.add('hidden-panel');
+        document.getElementById('failScoreText').textContent = totalScore;
+      } else {
+        document.getElementById('failNoticeBox').classList.add('hidden-panel');
+        document.getElementById('certSuccessBox').classList.remove('hidden-panel');
+        drawSingleCertificate(theme, totalScore, rankTitle);
+      }
+
+      uploadToGoogleSheet(theme, totalScore, rankTitle);
+    }
+
+    window.openGrandCertificate = function() {
+      appState.isGrandCertMode = true;
+      showPanel('panelResult');
+      document.getElementById('uploadBanner').classList.add('hidden-panel');
+      document.getElementById('failNoticeBox').classList.add('hidden-panel');
+      document.getElementById('certSuccessBox').classList.remove('hidden-panel');
+      document.getElementById('btnResultReplay').classList.add('hidden-panel');
+      document.getElementById('breakdownSection').classList.add('hidden-panel');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      drawGrandMasterCertificate();
+    };
+
+    function drawSingleCertificate(theme, totalScore, rankTitle) {
+      const canvas = document.getElementById('certCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.fillStyle = '#FAF8F5';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = theme.accentColor;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
+
+      ctx.strokeStyle = '#2C2A29';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+
+      const corners = [[52, 52], [W - 76, 52], [52, H - 76], [W - 76, H - 76]];
+      ctx.fillStyle = theme.accentColor;
+      corners.forEach(pt => ctx.fillRect(pt[0], pt[1], 24, 24));
+
+      ctx.fillStyle = theme.accentColor;
+      ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`CHRONO LITERATURE ARCHIVE ‧ 文心時空修復局【${theme.badge}】`, W / 2, 120);
+
+      ctx.fillStyle = '#2C2A29';
+      ctx.font = '900 54px "Noto Serif TC", serif';
+      ctx.fillText(theme.certTitle, W / 2, 195);
+
+      ctx.strokeStyle = '#C5A059';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(220, 222);
+      ctx.lineTo(W - 220, 222);
+      ctx.stroke();
+
+      const textCenterX = 720;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#2C2A29';
+      ctx.font = 'bold 34px "Noto Serif TC", serif';
+      ctx.fillText(`${appState.student.className}  ${appState.student.seatNo} 號  ${appState.student.studentName} 探員`, textCenterX, 295);
+
+      ctx.fillStyle = '#4A4745';
+      ctx.font = '22px "Noto Sans TC", sans-serif';
+      ctx.fillText(theme.certDesc1, textCenterX, 350);
+      ctx.fillText(theme.certDesc2, textCenterX, 386);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(390, 420, 660, 145);
+      ctx.strokeStyle = '#E5DFD5';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(390, 420, 660, 145);
+
+      ctx.fillStyle = theme.accentColor;
+      ctx.font = 'bold 34px "Noto Serif TC", serif';
+      ctx.fillText(`榮獲稱號：【${rankTitle}】`, textCenterX, 478);
+
+      ctx.fillStyle = '#2F5D50';
+      ctx.font = 'bold 26px "Noto Sans TC", sans-serif';
+      ctx.fillText(`總修復成績：${totalScore} 分（滿分 100） ｜ 耗時：${appState.duration} 秒`, textCenterX, 530);
+
+      const today = new Date();
+      const dateStr = `西元 ${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#57534E';
+      ctx.font = '22px "Noto Sans TC", sans-serif';
+      ctx.fillText(`核發日期：${dateStr}（學號 ID：${appState.student.studentId}）`, 115, 690);
+      ctx.fillText('課程指導：高雄市立三民家商國文科黃一軒設計', 115, 730);
+
+      const stampX = W - 245;
+      const stampY = 635;
+      ctx.strokeStyle = '#A63429';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(stampX, stampY, 120, 120);
+      ctx.fillStyle = 'rgba(166, 52, 41, 0.08)';
+      ctx.fillRect(stampX, stampY, 120, 120);
+
+      ctx.fillStyle = '#A63429';
+      ctx.font = 'bold 26px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('文心時空', stampX + 60, stampY + 52);
+      ctx.fillText('認證印信', stampX + 60, stampY + 92);
+
+      drawCertAvatar(ctx, theme.accentColor, false);
+    }
+
+    function drawGrandMasterCertificate() {
+      const canvas = document.getElementById('certCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const sVerse = appState.bestScores.verse || 0;
+      const sProse = appState.bestScores.prose || 0;
+      const sNovel = appState.bestScores.novel || 0;
+      const avgScore = ((sVerse + sProse + sNovel) / 3).toFixed(1);
+
+      let grandTitle = '精英級 ‧ 跨時代文學守護者';
+      if (avgScore >= 95) grandTitle = '傳說級 ‧ 文心通古今大宗師';
+      else if (avgScore >= 80) grandTitle = '殿堂級 ‧ 三部曲全制霸首席官';
+
+      ctx.fillStyle = '#18181B';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(32, 32, W - 64, H - 64);
+
+      ctx.strokeStyle = '#FDE68A';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(54, 54, W - 108, H - 108);
+
+      const corners = [[54, 54], [W - 82, 54], [54, H - 82], [W - 82, H - 82]];
+      ctx.fillStyle = '#F59E0B';
+      corners.forEach(pt => ctx.fillRect(pt[0], pt[1], 28, 28));
+
+      ctx.fillStyle = '#FCD34D';
+      ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('GRAND MASTER EDITION ‧ 文心時空修復局最高榮譽', W / 2, 118);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 52px "Noto Serif TC", serif';
+      ctx.fillText('中國文學發展史 ‧ 全制霸總證書', W / 2, 192);
+
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(200, 220);
+      ctx.lineTo(W - 200, 220);
+      ctx.stroke();
+
+      const textCenterX = 725;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = 'bold 34px "Noto Serif TC", serif';
+      ctx.fillText(`${appState.student.className}  ${appState.student.seatNo} 號  ${appState.student.studentName} 首席探員`, textCenterX, 290);
+
+      ctx.fillStyle = '#D4D4D8';
+      ctx.font = '21px "Noto Sans TC", sans-serif';
+      ctx.fillText('已成功修復「韻文、散文、小說」三大文學時空資料庫，', textCenterX, 342);
+      ctx.fillText('集滿三部曲認證印記，特頒發此黑金典藏總證書以茲表彰！', textCenterX, 376);
+
+      ctx.fillStyle = '#27272A';
+      ctx.fillRect(385, 408, 680, 165);
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(385, 408, 680, 165);
+
+      ctx.fillStyle = '#FBBF24';
+      ctx.font = 'bold 32px "Noto Serif TC", serif';
+      ctx.fillText(`最高封號：【${grandTitle}】`, textCenterX, 462);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 23px "Noto Sans TC", sans-serif';
+      ctx.fillText(`韻文篇：${sVerse}分  ｜  散文篇：${sProse}分  ｜  小說篇：${sNovel}分`, textCenterX, 508);
+
+      ctx.fillStyle = '#34D399';
+      ctx.font = 'bold 24px "Noto Sans TC", sans-serif';
+      ctx.fillText(`三部曲總平均成績：${avgScore} 分`, textCenterX, 550);
+
+      const today = new Date();
+      const dateStr = `西元 ${today.getFullYear()} 年 ${today.getMonth() + 1} 月 ${today.getDate()} 日`;
+      const verifyCode = `SMVHS-${appState.student.studentId}-${sVerse}-${sProse}-${sNovel}`;
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#A1A1AA';
+      ctx.font = '20px "Noto Sans TC", sans-serif';
+      ctx.fillText(`核發日期：${dateStr}   ｜   通關驗證碼：${verifyCode}`, 115, 688);
+      ctx.fillStyle = '#E4E4E7';
+      ctx.font = '22px "Noto Sans TC", sans-serif';
+      ctx.fillText('課程指導：高雄市立三民家商國文科黃一軒設計', 115, 730);
+
+      const stampX = W - 245;
+      const stampY = 632;
+      ctx.strokeStyle = '#F59E0B';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(stampX, stampY, 124, 124);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
+      ctx.fillRect(stampX, stampY, 124, 124);
+
+      ctx.fillStyle = '#FCD34D';
+      ctx.font = 'bold 26px "Noto Serif TC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('三部曲', stampX + 62, stampY + 52);
+      ctx.fillText('全制霸印', stampX + 62, stampY + 94);
+
+      drawCertAvatar(ctx, '#D97706', true);
+    }
+
+    function drawCertAvatar(ctx, borderColor, isGoldEdition) {
+      const photoX = 125;
+      const photoY = 265;
+      const photoSize = 225;
+
+      if (appState.photoDataUrl) {
+        const avatar = new Image();
+        avatar.onload = function() {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(photoX, photoY, photoSize, photoSize);
+          ctx.clip();
+          ctx.drawImage(avatar, photoX, photoY, photoSize, photoSize);
+          ctx.restore();
+
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 6;
+          ctx.strokeRect(photoX, photoY, photoSize, photoSize);
+
+          ctx.fillStyle = isGoldEdition ? '#D97706' : '#2C2A29';
+          ctx.fillRect(photoX + 20, photoY + photoSize - 16, photoSize - 40, 32);
+          ctx.fillStyle = isGoldEdition ? '#18181B' : '#FCD34D';
+          ctx.font = 'bold 16px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(isGoldEdition ? '全制霸宗師認證照' : '官方認證探員證件照', photoX + photoSize / 2, photoY + photoSize + 6);
+        };
+        avatar.src = appState.photoDataUrl;
+      } else {
+        ctx.fillStyle = isGoldEdition ? '#27272A' : borderColor;
+        ctx.fillRect(photoX, photoY, photoSize, photoSize);
+
+        ctx.strokeStyle = isGoldEdition ? '#FBBF24' : '#C5A059';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(photoX + 12, photoY + 12, photoSize - 24, photoSize - 24);
+
+        ctx.fillStyle = '#FDE68A';
+        ctx.font = 'bold 28px "Noto Serif TC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isGoldEdition ? '文心大宗師' : '時空修復局', photoX + photoSize / 2, photoY + 95);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+        ctx.fillText(isGoldEdition ? '全制霸金徽' : '特派探員徽章', photoX + photoSize / 2, photoY + 140);
+      }
+    }
+
+    window.downloadCertificate = function() {
+      const canvas = document.getElementById('certCanvas');
+      const link = document.createElement('a');
+      if (appState.isGrandCertMode) {
+        link.download = `${appState.student.className}_${appState.student.seatNo}_${appState.student.studentName}_文心全制霸黑金總證書.png`;
+      } else {
+        const theme = THEMES[appState.currentThemeKey];
+        link.download = `${appState.student.className}_${appState.student.seatNo}_${appState.student.studentName}_${theme.title}證書.png`;
+      }
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    };
+
+    async function uploadToGoogleSheet(theme, totalScore, rankTitle) {
+      const banner = document.getElementById('uploadBanner');
+      banner.classList.remove('hidden-panel');
+      const weakList = appState.stageResults.filter(r => r.score < 20).map(r => `第${r.stageNum}關(${r.score}分)`);
+      const logList = appState.stageResults.map(r => `G${r.stageNum}:${r.score}`).join(' | ');
+
+      const payload = {
+        action: 'saveScore',
+        themeTitle: `${theme.badge}｜${theme.title}`,
+        studentId: appState.student.studentId,
+        className: appState.student.className,
+        seatNo: appState.student.seatNo,
+        studentName: appState.student.studentName,
+        score: totalScore,
+        rankTitle: rankTitle,
+        duration: appState.duration,
+        weaknessSummary: weakList.length > 0 ? weakList.join('、') : '全關滿分通過',
+        stageScoresLog: logList
+      };
+
+      banner.className = 'max-w-lg mx-auto rounded-xl p-3 text-sm font-medium mb-5 bg-amber-50 text-amber-800 border border-amber-200';
+      banner.textContent = '⏳ 正在將闖關紀錄寫入老師的 Google 試算表...';
+
+      try {
+        await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        banner.className = 'max-w-lg mx-auto rounded-xl p-3 text-sm font-medium mb-5 bg-emerald-50 text-emerald-800 border border-emerald-200';
+        banner.textContent = '✅ 成績與各關診斷已成功寫入老師的 Google 試算表！';
+      } catch (e) {
+        console.error(e);
+        banner.className = 'max-w-lg mx-auto rounded-xl p-3 text-sm font-medium mb-5 bg-rose-50 text-rose-800 border border-rose-200';
+        banner.textContent = '⚠️ 雲端傳送失敗（請截圖此畫面交給老師）。';
+      }
+    }
+  </script>
+</body>
+</html>
